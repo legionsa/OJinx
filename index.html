@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="OJinx Topic Card Generator – Generate topic cards for the social prediction board game where players guess how others think. For ages 10+, 3+ players." />
+  <meta name="theme-color" content="#B5004A" />
+  <meta property="og:title" content="OJinx – Topic Card Generator" />
+  <meta property="og:description" content="Generate topic cards for OJinx, the social prediction board game. Match how others think to score!" />
+  <meta property="og:type" content="website" />
+  <title>OJinx – Topic Card Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+</head>
+<body>
+
+  <!-- Skip to main content -->
+  <a href="#generator" class="skip-link">Skip to card generator</a>
+
+  <!-- ARIA live region for screen readers -->
+  <div aria-live="polite" aria-atomic="true" class="sr-only" id="live-region"></div>
+
+  <!-- ── HEADER ───────────────────────────────── -->
+  <header role="banner">
+    <!-- Decorative background cards -->
+    <div class="deco-bg" aria-hidden="true">
+      <div class="deco-card p" style="top:10%;left:1%;transform:rotate(-16deg)">Things you plan</div>
+      <div class="deco-card y" style="top:7%;left:20%;transform:rotate(11deg)">Best pizza toppings</div>
+      <div class="deco-card p" style="top:54%;left:3%;transform:rotate(7deg)">Fantasy book series</div>
+      <div class="deco-card y" style="top:60%;left:21%;transform:rotate(-9deg)">Worst gifts</div>
+      <div class="deco-card p" style="top:9%;right:2%;transform:rotate(14deg)">Ways to cook eggs</div>
+      <div class="deco-card y" style="top:52%;right:4%;transform:rotate(-11deg)">Things at a beach</div>
+      <div class="deco-card p" style="top:22%;right:17%;transform:rotate(4deg)">Guilty pleasures</div>
+    </div>
+
+
+
+    <!-- Logo -->
+    <h1 class="logo" aria-label="OJinx">O<span class="o">Jinx</span></h1>
+    <p class="tagline" id="tagline">Guess how others think · Match to score · Jinx to win big</p>
+  </header>
+
+  <!-- ── MAIN ─────────────────────────────────── -->
+  <main id="main-content">
+
+    <!-- GENERATOR -->
+    <section class="generator" id="generator" aria-labelledby="gen-heading">
+      <h2 id="gen-heading" class="sr-only">Topic Card Generator</h2>
+
+      <!-- Card -->
+      <div class="card-scene" role="img" aria-label="Topic card" id="card-scene-wrap">
+        <div class="card-flipper" id="card-flipper">
+          <article class="topic-card pink" id="topic-card">
+            <!-- Teal stripes via CSS ::before / ::after -->
+            <!-- Blue inner stripes -->
+            <span class="stripe-blue top"    aria-hidden="true"></span>
+            <span class="stripe-blue bottom" aria-hidden="true"></span>
+
+            <!-- Difficulty badge -->
+            <span class="card-badge" id="card-badge" aria-hidden="true">🌶 Hard</span>
+
+            <!-- Topic text in skewed strip -->
+            <div class="card-topic-wrap">
+              <div class="card-topic-inner">
+                <p class="card-topic" id="card-topic-text">Loading…</p>
+              </div>
+            </div>
+
+            <!-- Card number -->
+            <span class="card-num" aria-hidden="true" id="card-num">#1</span>
+          </article>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls">
+        <button class="btn-generate" id="btn-generate" aria-label="Generate a new topic card">
+          <span aria-hidden="true">✦</span> New Topic Card
+        </button>
+
+        <!-- Difficulty selector -->
+        <div class="diff-toggle-row" role="group" aria-label="Difficulty preference">
+          <span class="diff-label" id="diff-label">Difficulty:</span>
+          <div class="toggle-group" aria-labelledby="diff-label">
+            <button class="toggle-btn" id="btn-pink"   aria-pressed="false">Hard</button>
+            <button class="toggle-btn" id="btn-yellow" aria-pressed="false">Easy</button>
+            <button class="toggle-btn" id="btn-random" aria-pressed="false">Mix</button>
+          </div>
+        </div>
+
+        <!-- Card counter -->
+        <p class="card-counter" aria-live="polite">
+          Card <span id="shown-count">1</span> of <span id="total-count">1000</span>
+        </p>
+
+        <!-- Legend -->
+        <div class="legend" role="list" aria-label="Difficulty legend">
+          <div class="legend-item pink" role="listitem">
+            <span class="legend-dot pink" aria-hidden="true"></span>
+            <span>Pink = Harder</span>
+          </div>
+          <div class="legend-item yellow" role="listitem">
+            <span class="legend-dot yellow" aria-hidden="true"></span>
+            <span>Yellow = Easier</span>
+          </div>
+        </div>
+
+        <!-- Language toggle -->
+        <nav class="lang-toggle" aria-label="Language selector" id="lang-nav">
+          <button class="lang-btn active" id="btn-lang-en" lang="en" aria-pressed="true">EN</button>
+          <button class="lang-btn"        id="btn-lang-id" lang="id" aria-pressed="false">ID</button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- HOW TO PLAY (Hidden by request) -->
+    <section class="how-section" aria-labelledby="how-heading" style="display: none;">
+      <h2 id="how-title">🃏 How to Play OJinx</h2>
+      <ol class="steps" aria-label="Game steps">
+        <li class="step">
+          <span class="step-num" aria-hidden="true">1</span>
+          <p class="step-text"><strong>Draw a topic card.</strong> Read the category aloud to all players.</p>
+        </li>
+        <li class="step">
+          <span class="step-num" aria-hidden="true">2</span>
+          <p class="step-text"><strong>Write 3 answers</strong> on your personal board — secretly!</p>
+        </li>
+        <li class="step">
+          <span class="step-num" aria-hidden="true">3</span>
+          <p class="step-text"><strong>Reveal together.</strong> Compare your answers with everyone else.</p>
+        </li>
+        <li class="step">
+          <span class="step-num" aria-hidden="true">4</span>
+          <p class="step-text"><strong>Match = points.</strong> Match at least one other player to score.</p>
+        </li>
+        <li class="step">
+          <span class="step-num" aria-hidden="true">5</span>
+          <p class="step-text"><strong>Jinx bonus!</strong> Match exactly one person for a Jinx &amp; bonus points.</p>
+        </li>
+        <li class="step">
+          <span class="step-num" aria-hidden="true">6</span>
+          <p class="step-text"><strong>Most points wins</strong> after all cards are played. Good luck!</p>
+        </li>
+      </ol>
+
+      <div class="chips" role="list" aria-label="Game details">
+        <div class="chip" role="listitem" id="chip1">👥 3+ Players</div>
+        <div class="chip" role="listitem" id="chip2">🎂 Ages 10+</div>
+        <div class="chip" role="listitem" id="chip3">⏱ 30–45 min</div>
+        <div class="chip" role="listitem" id="chip4">🃏 200 Topic Cards</div>
+        <div class="chip" role="listitem" id="chip5">📋 7 Boards &amp; Markers</div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── FOOTER ───────────────────────────────── -->
+  <footer role="contentinfo">
+    <p>OJinx · The Social Prediction Game · Ages 10+ · 3+ Players</p>
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
