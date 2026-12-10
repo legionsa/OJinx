@@ -13,6 +13,8 @@ let isFlipped  = false;
 let isSheetOpen = false;
 let isTutorialOpen = false;
 let tutorialIndex = 0;
+let flipTimer = null;
+let tutorialFlipTimer = null;
 let shakeEnabled = false;
 let shakeNoteKey = null;
 let lastShakeAt = 0;
@@ -268,20 +270,40 @@ function animateCard(dir) {
 }
 
 /* ── FLIP ────────────────────────────────────────── */
+/* Swap which face is painted so both faces can never overlap, even when a
+   browser (notably iOS Safari) ignores backface-visibility. */
+function applyFaceVisibility(showBack) {
+  $('topic-card').classList.toggle('face-hidden', showBack);
+  $('card-back').classList.toggle('face-hidden', !showBack);
+  $('topic-card').setAttribute('aria-hidden', showBack ? 'true' : 'false');
+  $('card-back').setAttribute('aria-hidden', showBack ? 'false' : 'true');
+}
+
 function setFlipped(state, animate = true) {
   isFlipped = state;
   const flipper = $('card-flipper');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  clearTimeout(flipTimer);
 
-  if (!animate) flipper.classList.add('no-transition');
-  flipper.classList.toggle('flipped', state);
-  $('topic-card').setAttribute('aria-hidden', state ? 'true' : 'false');
-  $('card-back').setAttribute('aria-hidden', state ? 'false' : 'true');
   $('stage-hint').textContent = state ? UI[lang].stageHintBack : UI[lang].stageHint;
 
-  if (!animate) {
-    void flipper.offsetWidth;
-    flipper.classList.remove('no-transition');
+  if (!animate || reduced) {
+    if (!animate) {
+      flipper.classList.add('no-transition');
+      flipper.classList.toggle('flipped', state);
+      applyFaceVisibility(state);
+      void flipper.offsetWidth;
+      flipper.classList.remove('no-transition');
+    } else {
+      flipper.classList.toggle('flipped', state);
+      applyFaceVisibility(state);
+    }
+    return;
   }
+
+  flipper.classList.toggle('flipped', state);
+  // The card is edge-on halfway through the 420ms flip; swap faces there.
+  flipTimer = setTimeout(() => applyFaceVisibility(state), 210);
 }
 
 function showBack() {
@@ -475,6 +497,13 @@ function closeTutorial() {
   setTimeout(() => $('btn-settings').focus({ preventScroll: true }), 320);
 }
 
+function applyTutorialFace(showBack) {
+  $('demo-front').classList.toggle('face-hidden', showBack);
+  $('demo-back').classList.toggle('face-hidden', !showBack);
+  $('demo-front').setAttribute('aria-hidden', showBack ? 'true' : 'false');
+  $('demo-back').setAttribute('aria-hidden', showBack ? 'false' : 'true');
+}
+
 function renderTutorialStep(index) {
   const t = UI[lang];
   const steps = t.tutorialSteps;
@@ -503,19 +532,27 @@ function renderTutorialStep(index) {
   scene.style.transform = '';
 
   // Steps 3 and 4 show the flip: up reveals the back, down returns.
+  clearTimeout(tutorialFlipTimer);
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   if (step.dir === 'up') {
     flipper.classList.remove('flipped');
+    applyTutorialFace(false);
     void flipper.offsetWidth;
     flipper.classList.add('flipped');
+    if (reduced) applyTutorialFace(true);
+    else tutorialFlipTimer = setTimeout(() => applyTutorialFace(true), 260);
   } else if (step.dir === 'down') {
     flipper.classList.add('flipped');
+    applyTutorialFace(true);
     void flipper.offsetWidth;
     flipper.classList.remove('flipped');
+    if (reduced) applyTutorialFace(false);
+    else tutorialFlipTimer = setTimeout(() => applyTutorialFace(false), 260);
   } else {
     flipper.classList.remove('flipped');
+    applyTutorialFace(false);
   }
-  $('demo-front').setAttribute('aria-hidden', step.dir === 'up' ? 'true' : 'false');
-  $('demo-back').setAttribute('aria-hidden', step.dir === 'up' ? 'false' : 'true');
 
   if (['right', 'left', 'shake'].includes(step.dir)) {
     void scene.offsetWidth;
