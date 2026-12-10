@@ -198,11 +198,48 @@
   cursor: pointer;
 }
 
+.maker-file-alt { background: var(--pink); }
+.maker-file-alt:hover { background: var(--pink-vivid); }
+
 .maker-hint {
   font-size: .76rem;
   font-weight: 500;
   color: var(--text-mid);
   opacity: .8;
+}
+
+.maker-inventory {
+  margin-top: .5rem;
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--teal-dark);
+}
+
+.maker-stats {
+  margin-top: .55rem;
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--text-mid);
+}
+
+.maker-bulk { margin-top: 1rem; }
+.maker-bulk-input {
+  width: 100%;
+  margin-top: .6rem;
+  min-height: 120px;
+  resize: vertical;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: var(--bg-page);
+  padding: .7rem .8rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .8rem;
+  line-height: 1.5;
+  color: var(--text-dark);
+}
+.maker-bulk-input:focus-visible {
+  outline: 3px solid var(--blue-stripe);
+  outline-offset: 2px;
 }
 
 .maker-status {

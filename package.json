@@ -4,11 +4,20 @@
   "description": "OJinx – Social Prediction Board Game Topic Card Generator",
   "private": true,
   "scripts": {
+    "packs:index": "node scripts/build-pack-index.mjs",
+    "validate:packs": "node scripts/validate-packs.mjs",
+    "predev": "npm run packs:index",
     "dev": "vite",
+    "prebuild": "npm run packs:index",
     "build": "vite build",
+    "prepreview": "npm run packs:index",
     "preview": "vite preview"
   },
+  "dependencies": {
+    "xlsx": "^0.18.5"
+  },
   "devDependencies": {
+    "ajv": "^8.17.1",
     "vite": "^5.4.0"
   }
 }

@@ -2,7 +2,30 @@
 
 A free, mobile-first companion web app for **JinxO**, the competitive word-association party game by **Tabletoys Games**. OJinx draws random topic cards on screen so you can play JinxO without the physical card deck — in English or Indonesian, with question contexts for Indonesia, English General, Singapore, Malaysia, and Germany. Every card has an easy yellow front and a harder pink back: swipe up to reveal it.
 
+![OJinx banner — The Word-Association Party Game](public/d3de31b5-203b-4493-ae93-b6b316974afb.webp)
+
+*Sorry for the quite slop banner lol.*
+
 **Live demo:** https://ojinx.vercel.app/
+
+[![Live demo](https://img.shields.io/badge/demo-ojinx.vercel.app-B5004A?style=for-the-badge)](https://ojinx.vercel.app/)
+[![PWA](https://img.shields.io/badge/PWA-installable%20%2B%20offline-00A3B5?style=for-the-badge)](#pwa-install-and-offline)
+[![Vite](https://img.shields.io/badge/Vite-5-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
+[![Packs](https://img.shields.io/badge/packs-12%20JSON-F5B800?style=for-the-badge)](#question-packs-json)
+[![Languages](https://img.shields.io/badge/languages-EN%20%7C%20ID-4A1228?style=for-the-badge)](#localization)
+[![Validate packs](https://img.shields.io/badge/CI-validate%20packs-2F855A?style=for-the-badge)](#pack-validation-and-ci)
+
+---
+
+## At a glance
+
+| | |
+| --- | --- |
+| **Play** | Installable mobile-first PWA with swipe, flip, shake, haptics, and optional sound |
+| **Content** | 2,244 prompts · 12 JSON packs · 5 contexts · 2 niches · EN/ID |
+| **Maker** | `/maker/` validator, JSON/CSV/Excel import, bulk paste, duplicate checks, stats, test-in-app |
+| **Quality** | JSON Schema, `npm run validate:packs`, GitHub Actions, sitemap + SEO pages |
+| **Data** | Plain JSON, lazy-loaded at runtime, no SQL or database |
 
 ---
 
@@ -20,8 +43,14 @@ A free, mobile-first companion web app for **JinxO**, the competitive word-assoc
 - Swipe left to review the previous card, swipe right for a new one, swipe up/down to flip between the two questions.
 - Shake your phone for a random card (with an iOS motion-permission prompt).
 - Keyboard support (`←` / `→` navigate, `↑` / `↓` flip, `Space` / `Enter` draw) and screen-reader announcements.
-- **No database:** question packs are plain JSON imported at build time.
+- **Installable PWA** with offline app shell, home-screen icons, and an in-app install prompt/instructions.
+- **Haptics + optional sound effects** for new cards, flips, and shake.
+- **No database:** question packs are plain JSON, lazy-loaded at runtime.
 - **Question maker at `/maker/`** to validate and build new packs, then commit them.
+- **Maker extras:** CSV/Excel import, bulk paste, duplicate detection against all existing packs, pack stats, and “Try in app.”
+- **Local draft packs** let contributors test a pack in the app before committing.
+- **JSON Schema + `npm run validate:packs` + GitHub Actions** so broken packs cannot merge.
+- **SEO landing pages** per language/context/niche, plus `sitemap.xml` and `robots.txt`.
 
 ---
 
@@ -34,12 +63,16 @@ A free, mobile-first companion web app for **JinxO**, the competitive word-assoc
 | Markup | HTML5 |
 | Styling | Plain CSS (custom properties, 3D transforms, responsive, reduced-motion support) |
 | Interaction | Pointer events (swipe), DeviceMotion (shake), Web Animations via CSS |
-| Question data | Plain JSON in `src/data`, bundled with Vite glob imports |
-| Persistence | `localStorage` for language, context, niche, and shake preference |
+| Feedback | `navigator.vibrate()` + Web Audio API (no audio files) |
+| Question data | Plain JSON in `src/data`, lazy-loaded via a generated pack index |
+| Validation | JSON Schema (Draft 2020-12) + Ajv + GitHub Actions |
+| PWA | Web App Manifest + service worker (offline shell) |
+| Maker | Vanilla JS + SheetJS (`xlsx`) loaded only when importing Excel |
+| Persistence | `localStorage` for selections, feedback prefs, and local draft packs |
 | Hosting | [Vercel](https://vercel.com/) |
-| Runtime dependencies | None |
+| Runtime dependencies | `xlsx` (maker-only dynamic chunk); no app framework |
 
-No framework, no runtime libraries. The whole app is a few static files bundled by Vite.
+No app framework. The main bundle is small; question packs and the Excel parser are split into lazy chunks.
 
 ---
 
@@ -68,7 +101,17 @@ npm run preview    # preview the production build locally
 
 ### Deploy
 
-The repo includes `vercel.json`, so importing the project into Vercel is enough. Vercel runs `npm run build` and serves `dist/`.
+The repo includes `vercel.json`, so importing the project into Vercel is enough. Vercel runs `npm run build` and serves `dist/`. `cleanUrls` and a `/maker` → `/maker/` redirect are configured.
+
+### Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start Vite (regenerates the pack index first) |
+| `npm run build` | Production build, including SEO pages, sitemap, and robots |
+| `npm run preview` | Preview the production build (PWA/service worker active) |
+| `npm run packs:index` | Regenerate `src/generated/pack-index.json` |
+| `npm run validate:packs` | Validate every pack against the JSON Schema + quality checks |
 
 ### Playing
 
@@ -107,33 +150,98 @@ On iOS, shake requires permission: open settings and tap **Enable shake for rand
 
 The app and the `/maker/` page are fully localized in **English** and **Indonesian**. The app language persists in `localStorage`; the maker follows it by default and has its own EN / ID toggle. Page titles, meta descriptions, skip links, ARIA labels, settings, tutorial copy, validation messages, and the AI prompt all switch with the language. Context and niche labels come from `src/data/contexts.json`.
 
+### PWA install and offline
+
+OJinx is installable on Android and iOS:
+
+- **Android/Chromium:** open Settings and tap **Install OJinx** when the in-app install prompt is available.
+- **iOS/iPadOS:** tap the Share button in Safari, then **Add to Home Screen** (instructions are shown in Settings).
+- The app ships a Web App Manifest, maskable app icons, and a service worker. The app shell is pre-cached; visited pack chunks are cached at runtime, so the last-used content works offline.
+- The service worker is registered only in production builds; use `npm run preview` or the deployed site to test it.
+
+### Haptics & sound
+
+Settings includes **Haptics** and **Sound effects** toggles:
+
+- Haptics use `navigator.vibrate()` on new cards, flips, previous cards, and shake. Unsupported devices show a note and the toggle is disabled.
+- Sound effects are generated with the Web Audio API (no audio files). They are **off by default** and unlock on the first user gesture.
+- Both preferences persist in `localStorage`.
+
+### Pack validation and CI
+
+- Schema: `schema/topic-pack.schema.json` (JSON Schema Draft 2020-12), also published at `/schema/topic-pack.schema.json` in production.
+- Validate everything locally:
+
+```bash
+npm run packs:index      # regenerate src/generated/pack-index.json
+npm run validate:packs   # schema + duplicates + index freshness + quality warnings
+```
+
+`npm run dev`, `npm run build`, and `npm run preview` regenerate the pack index automatically through npm `pre*` scripts. A GitHub Action (`.github/workflows/validate-packs.yml`) runs the index, validation, and build on every relevant push/PR, so a broken pack cannot merge.
+
+### SEO pages
+
+The production build generates:
+
+- `/contexts/` — an index of every pack.
+- `/contexts/<language>/<context>/<niche>/` — a static landing page per pack with sample cards and a deep link.
+- `/sitemap.xml` and `/robots.txt`.
+
+Deep links use `/?lang=en&context=singapore&niche=general`; the app applies the selection, cleans the query string, and remembers it in `localStorage`.
+
+### Local draft packs
+
+The maker can test a pack without committing:
+
+1. In `/maker/`, click **Try in app**.
+2. The pack is saved to `localStorage` and the app opens at `/?draft=1`.
+3. A **Draft pack** chip appears under the card; use it to remove the draft.
+
+Draft packs only load when `?draft=1` is present, so normal visits are unaffected.
+
 ---
 
 ## Project structure
 
 ```text
 OJinx/
-├── index.html            # App shell and marketing copy
+├── index.html                  # App shell
 ├── maker/
-│   └── index.html        # /maker/ question pack validator + builder
+│   └── index.html              # /maker/ validator + builder
+├── public/
+│   ├── favicon.ico
+│   ├── icon.svg
+│   ├── manifest.webmanifest
+│   ├── sw.js                   # offline app shell
+│   └── icons/                  # PWA + Apple icons
+├── schema/
+│   └── topic-pack.schema.json  # JSON Schema Draft 2020-12
+├── scripts/
+│   ├── build-pack-index.mjs    # generates the lazy-load index
+│   └── validate-packs.mjs      # schema + duplicate + quality checks
+├── .github/workflows/
+│   └── validate-packs.yml      # CI: index → validate → build
 ├── src/
-│   ├── main.js           # UI logic, card drawing, pack selection, i18n
-│   ├── style.css         # App styling
-│   ├── maker.js          # Maker logic (validation, preview, export)
-│   ├── maker.css         # Maker-only styling
+│   ├── main.js                 # App logic, lazy packs, i18n, PWA
+│   ├── style.css               # App styling
+│   ├── maker.js                # Maker: JSON/CSV/Excel, stats, drafts
+│   ├── maker.css               # Maker-only styling
+│   ├── generated/
+│   │   └── pack-index.json     # generated pack metadata (lazy loading)
 │   └── data/
-│       ├── contexts.json # Context + niche labels
-│       ├── en/           # English packs
+│       ├── contexts.json       # Context + niche labels
+│       ├── en/                 # English packs
 │       │   ├── english-general/general.json
 │       │   ├── english-general/boardgames.json
 │       │   ├── indonesia/general.json
 │       │   ├── singapore/general.json
 │       │   ├── malaysia/general.json
 │       │   └── germany/general.json
-│       └── id/           # Indonesian packs (same structure)
-├── vite.config.js
+│       └── id/                 # Indonesian packs (same structure)
+├── vite.config.js              # Multi-page build + SEO/sitemap plugin
 ├── vercel.json
-└── package.json
+├── package.json
+└── package-lock.json
 ```
 
 Question packs are plain JSON, so adding content is just adding a file and committing it. No database is required.
@@ -142,7 +250,11 @@ Question packs are plain JSON, so adding content is just adding a file and commi
 
 ## Question packs (JSON)
 
-Every question comes from a plain JSON pack. There is no SQL, no database, and no backend: packs live in the repo and are bundled by Vite at build time with `import.meta.glob`.
+Every question comes from a plain JSON pack. There is no SQL, no database, and no backend: packs live in the repo, and a generated metadata index lets the app lazy-load only the pack you select.
+
+### Lazy loading
+
+`npm run packs:index` scans `src/data` and writes `src/generated/pack-index.json` (language, context, niche, file). At startup the app imports only that small index; the selected pack’s questions are imported on demand and cached in memory and by the service worker. `npm run dev`, `npm run build`, and `npm run preview` regenerate the index automatically via npm `pre*` scripts.
 
 ### Dimensions
 
@@ -198,6 +310,7 @@ The path is always `src/data/<language>/<context>/<niche>.json`. The file name s
 - The loader also accepts the older format with separate `"easy"` and `"hard"` string arrays.
 - To add a niche, create a file with a new slug (for example `src/data/id/indonesia/pop-culture.json`) and set `"niche": "pop-culture"`. It appears in the Niche selector automatically.
 - Context and niche display labels live in `src/data/contexts.json`.
+- To add a brand-new context, also add it to the `context` enum in `schema/topic-pack.schema.json` and the maker’s context list (which reads `contexts.json`).
 
 ### Question maker at `/maker/`
 
@@ -206,9 +319,12 @@ The maker is a static page — it never writes to the repo. It validates a pack,
 1. Open **`/maker/`** (also linked from **Settings → Question maker & import guide**).
 2. Download the template or copy the AI prompt.
 3. Ask your AI to generate the pack JSON. The prompt already describes the format, context, niche, and quality rules.
-4. Load the JSON into the maker. It checks the structure, empty sides, duplicates, long prompts, and shows a yellow/pink preview.
-5. Download the pack, then place it at `src/data/<language>/<context>/<niche>.json`.
-6. Commit and deploy. The new context/niche content is available immediately after the build.
+4. Load the JSON, import **CSV/Excel**, or use **bulk paste**. The maker checks structure, empty sides, duplicates, long prompts, and duplicates against every existing pack. It shows a yellow/pink preview plus card/prompt/average-word stats.
+5. Optional: click **Try in app** to test the pack live without committing. It stores a local draft and opens `/?draft=1`; a Draft chip appears in the app.
+6. Download the pack, place it at `src/data/<language>/<context>/<niche>.json`, then run `npm run validate:packs` (the GitHub Action does this too).
+7. Commit and deploy. The new pack appears in the Context/Niche selectors after the build.
+
+CSV/Excel format: first row `easy,hard` (or `mudah,susah`), then one card per row. Bulk paste accepts `easy | hard` or easy + Tab + hard, one card per line.
 
 ---
 

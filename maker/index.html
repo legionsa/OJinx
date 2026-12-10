@@ -5,6 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description" content="OJinx Question Pack Maker – build and validate plain JSON question packs for OJinx." />
   <meta name="theme-color" content="#B5004A" />
+  <meta property="og:title" content="OJinx – Question Pack Maker" />
+  <meta property="og:description" content="Build and validate plain JSON question packs for OJinx." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://ojinx.vercel.app/icons/icon-512.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href="https://ojinx.vercel.app/maker/" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="OJinx Maker" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
   <title>OJinx – Question Pack Maker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -39,6 +54,7 @@
         Language, context, and niche are plain text. Packs are bundled at build time with Vite,
         so there is no SQL or database to run.
       </p>
+      <p class="maker-inventory" id="maker-inventory"></p>
       <div class="maker-actions">
         <button class="maker-btn primary" id="btn-template" type="button">Download template</button>
         <button class="maker-btn" id="btn-copy-prompt" type="button">Copy AI prompt</button>
@@ -55,11 +71,17 @@
           <span id="maker-load-label">Load JSON</span>
           <input type="file" id="file-input" accept=".json,application/json" />
         </label>
-        <span class="maker-hint" id="maker-drop-hint">or drop a .json file here</span>
+        <label class="maker-file maker-file-alt">
+          <span id="maker-spreadsheet-label">Import CSV/Excel</span>
+          <input type="file" id="spreadsheet-input" accept=".csv,.tsv,.xlsx,.xls" />
+        </label>
+        <button class="maker-btn" id="btn-try-app" type="button" disabled>Try in app</button>
         <button class="maker-btn primary" id="btn-download" type="button" disabled>Download pack</button>
       </div>
+      <span class="maker-hint" id="maker-drop-hint">or drop a .json file here</span>
       <p class="maker-status" id="status" role="status"></p>
       <p class="maker-path" id="target-path"></p>
+      <p class="maker-stats" id="maker-stats"></p>
     </section>
 
     <section class="maker-card">
@@ -78,6 +100,16 @@
         <button class="maker-btn" id="btn-add-card" type="button">+ Add card</button>
       </div>
       <div class="maker-cards" id="cards-list"></div>
+
+      <details class="maker-details maker-bulk">
+        <summary id="maker-bulk-summary">Bulk paste</summary>
+        <p class="maker-note" id="maker-bulk-hint">
+          Paste one card per line as <code>easy | hard</code> (or easy + Tab + hard).
+        </p>
+        <textarea class="maker-bulk-input" id="bulk-input" rows="5"
+                  placeholder="Best pizza toppings | Pizza toppings nobody should order"></textarea>
+        <button class="maker-btn" id="btn-bulk-add" type="button">Add rows</button>
+      </details>
     </section>
 
     <section class="maker-card">

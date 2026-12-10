@@ -1,8 +1,10 @@
 import './style.css';
 import contextMeta from './data/contexts.json';
+import packIndex from './generated/pack-index.json';
 
 /* ── QUESTION PACKS (plain JSON, no database) ─────── */
-const rawPacks = import.meta.glob('./data/**/*.json', { eager: true, import: 'default' });
+/* Metadata comes from the generated index; question text loads on demand. */
+const packLoaders = import.meta.glob('./data/**/*.json', { import: 'default' });
 
 function cleanList(list) {
   if (!Array.isArray(list)) return [];
@@ -33,21 +35,8 @@ function normalizePack(raw) {
   return { language, context, niche, easy, hard };
 }
 
-const seenPackKeys = new Set();
-
-const PACKS = Object.entries(rawPacks)
-  .filter(([path]) => !path.endsWith('/contexts.json'))
-  .map(([, raw]) => normalizePack(raw))
-  .filter((pack) => {
-    if (!pack) return false;
-    const key = `${pack.language}/${pack.context}/${pack.niche}`;
-    if (seenPackKeys.has(key)) {
-      console.warn(`OJinx: duplicate pack "${key}" found; keeping the first one.`);
-      return false;
-    }
-    seenPackKeys.add(key);
-    return true;
-  });
+const PACKS = packIndex.packs.map((pack) => ({ ...pack, draft: false }));
+const packCache = new Map();
 
 const CONTEXT_META = new Map(contextMeta.contexts.map((item) => [item.id, item]));
 const NICHE_META = new Map(contextMeta.niches.map((item) => [item.id, item]));
@@ -71,9 +60,67 @@ let shakeEnabled = false;
 let shakeNoteKey = null;
 let lastShakeAt = 0;
 let lastAcc     = null;
+let drawToken   = 0;
+let draftActive = false;
+let draftMeta   = null;
+let deferredInstallPrompt = null;
+let audioCtx    = null;
+let hapticsEnabled = localStorage.getItem('ojinx-haptics') !== '0';
+let soundEnabled = localStorage.getItem('ojinx-sound') === '1';
 
 const shakeSupported = typeof window !== 'undefined' && 'DeviceMotionEvent' in window;
+const hapticsSupported = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
+const isIOS = typeof navigator !== 'undefined' && (
+  /iphone|ipad|ipod/i.test(navigator.userAgent)
+  || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+);
+const isStandalone = typeof window !== 'undefined'
+  && (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true);
 const $ = (id) => document.getElementById(id);
+
+/* ── ROUTE: draft pack (maker) + SEO query params ── */
+const query = new URLSearchParams(window.location.search);
+
+if (query.get('draft') === '1') {
+  try {
+    const raw = JSON.parse(localStorage.getItem('ojinx-draft-pack') || 'null');
+    const draft = normalizePack(raw);
+    if (draft) {
+      PACKS.unshift({
+        language: draft.language,
+        context: draft.context,
+        niche: draft.niche,
+        file: null,
+        draft: true,
+        data: draft,
+      });
+      draftActive = true;
+      draftMeta = { language: draft.language, context: draft.context, niche: draft.niche };
+      lang = draft.language;
+      context = draft.context;
+      niche = draft.niche;
+    }
+  } catch (error) {
+    console.warn('OJinx: could not load local draft pack.', error);
+  }
+}
+
+const qLang = query.get('lang');
+const qContext = query.get('context');
+const qNiche = query.get('niche');
+if (qLang === 'en' || qLang === 'id') lang = qLang;
+if (qContext) context = qContext;
+if (qNiche) niche = qNiche;
+
+/* Keep the URL clean after applying SEO/deep-link params, but keep draft/source. */
+if (qLang || qContext || qNiche) {
+  const clean = new URLSearchParams(window.location.search);
+  clean.delete('lang');
+  clean.delete('context');
+  clean.delete('niche');
+  const qs = clean.toString();
+  window.history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`);
+}
 
 /* Size the first screen so the card stays centred without the info section peeking */
 function syncHeaderHeight() {
@@ -100,6 +147,16 @@ const UI = {
     contextLabel:   'Question context',
     nicheLabel:     'Niche',
     makerLink:      'Question maker & import guide',
+    feedbackTitle:  'Feedback',
+    hapticsLabel:   'Haptics',
+    soundLabel:     'Sound effects',
+    hapticsUnsupported: 'Haptics is not supported on this device.',
+    installBtn:     'Install OJinx',
+    installNoteIOS: 'On iPhone/iPad: tap Share, then “Add to Home Screen”.',
+    installNoteGeneric: 'Use your browser menu to install OJinx.',
+    installedNote:  'OJinx is installed.',
+    draftActive:    'Draft pack',
+    draftRemove:    'Remove draft',
     gesturesTitle:  'Gestures',
     hardBadge:      '🌶 Hard',
     easyBadge:      '⭐ Easy',
@@ -160,6 +217,16 @@ const UI = {
     contextLabel:   'Konteks pertanyaan',
     nicheLabel:     'Niche',
     makerLink:      'Pembuat soal & panduan impor',
+    feedbackTitle:  'Umpan balik',
+    hapticsLabel:   'Getaran',
+    soundLabel:     'Efek suara',
+    hapticsUnsupported: 'Getaran tidak didukung di perangkat ini.',
+    installBtn:     'Pasang OJinx',
+    installNoteIOS: 'Di iPhone/iPad: ketuk Bagikan, lalu “Tambahkan ke Layar Utama”.',
+    installNoteGeneric: 'Gunakan menu browser untuk memasang OJinx.',
+    installedNote:  'OJinx sudah terpasang.',
+    draftActive:    'Paket draf',
+    draftRemove:    'Hapus draf',
     gesturesTitle:  'Cara main',
     hardBadge:      '🌶 Susah',
     easyBadge:      '⭐ Mudah',
@@ -253,18 +320,28 @@ function ensureSelection() {
   if (!niches.includes(niche)) niche = niches.includes('general') ? 'general' : niches[0];
 }
 
-function currentPack() {
+function currentEntry() {
   return PACKS.find((pack) => pack.language === lang && pack.context === context && pack.niche === niche)
     || PACKS.find((pack) => pack.language === lang && pack.context === context)
     || PACKS[0];
 }
 
-function currentTopics() {
-  const pack = currentPack();
-  return pack ? { easy: pack.easy, hard: pack.hard } : { easy: [], hard: [] };
+async function loadPack(entry) {
+  if (!entry) return null;
+  if (entry.draft) return entry.data;
+  if (packCache.has(entry.file)) return packCache.get(entry.file);
+
+  const loader = packLoaders[entry.file];
+  if (!loader) return null;
+
+  const raw = await loader();
+  const pack = normalizePack(raw);
+  if (pack) packCache.set(entry.file, pack);
+  return pack;
 }
 
 function pickFrom(arr, used) {
+  if (!arr || !arr.length) return '';
   if (used.length >= arr.length) used.length = 0;
   const available = [];
   for (let i = 0; i < arr.length; i++) {
@@ -378,6 +455,11 @@ function applyUIStrings() {
   $('jinxo-retailers').textContent = t.jinxoRetailers;
   $('jinxo-credits').textContent = t.jinxoCredits;
 
+  // Feedback, install, and draft state
+  updateFeedbackSettings();
+  updateInstallUI();
+  updateDraftBanner();
+
   // Refresh the open tutorial in the new language
   if (isTutorialOpen) renderTutorialStep(tutorialIndex);
 
@@ -386,23 +468,34 @@ function applyUIStrings() {
 }
 
 /* ── CARD RENDERING ──────────────────────────────── */
-function drawNew(anim = 'next') {
-  const topics = currentTopics();
-  const easy = pickFrom(topics.easy, usedEasy);
-  const hard = pickFrom(topics.hard, usedHard);
+async function drawNew(anim = 'next') {
+  const token = ++drawToken;
 
-  cardSeq++;
-  history = history.slice(0, historyIndex + 1);
-  history.push({ easy, hard, num: cardSeq });
-  historyIndex = history.length - 1;
+  try {
+    const pack = await loadPack(currentEntry());
+    if (token !== drawToken || !pack) return;
 
-  renderCard(anim);
+    const easy = pickFrom(pack.easy, usedEasy);
+    const hard = pickFrom(pack.hard, usedHard);
+    if (!easy || !hard) return;
+
+    cardSeq++;
+    history = history.slice(0, historyIndex + 1);
+    history.push({ easy, hard, num: cardSeq });
+    historyIndex = history.length - 1;
+
+    renderCard(anim);
+    if (anim !== 'none' && anim !== 'random') feedback('card');
+  } catch (error) {
+    console.warn('OJinx: could not load the selected pack.', error);
+  }
 }
 
 function prevCard() {
   if (historyIndex <= 0) return;
   historyIndex--;
   renderCard('prev');
+  feedback('prev');
 }
 
 function renderCard(anim) {
@@ -434,6 +527,141 @@ function animateCard(dir) {
   motion.classList.add(`anim-${dir}`);
 }
 
+/* ── FEEDBACK: HAPTICS + SOUND ───────────────────── */
+function getAudioContext() {
+  if (!audioCtx) {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      audioCtx = new Ctx();
+    } catch (error) {
+      return null;
+    }
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+
+function playTone(frequency, duration, type = 'sine', volume = .03) {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  try {
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(frequency, now);
+    gain.gain.setValueAtTime(volume, now);
+    gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration);
+  } catch (error) {
+    /* audio is best-effort */
+  }
+}
+
+function feedback(kind) {
+  if (hapticsEnabled && hapticsSupported) {
+    const ms = kind === 'shake' ? 24 : kind === 'flip' ? 8 : kind === 'prev' ? 6 : 12;
+    try { navigator.vibrate(ms); } catch (error) { /* no-op */ }
+  }
+  if (!soundEnabled) return;
+
+  if (kind === 'card') playTone(540, .06);
+  else if (kind === 'flip') playTone(380, .04, 'triangle', .025);
+  else if (kind === 'prev') playTone(300, .04, 'sine', .02);
+  else if (kind === 'shake') playTone(700, .09, 'sine', .04);
+}
+
+function updateFeedbackSettings() {
+  const t = UI[lang];
+  $('feedback-label').textContent = t.feedbackTitle;
+  $('haptics-label').textContent = t.hapticsLabel;
+  $('sound-label').textContent = t.soundLabel;
+
+  const haptics = $('toggle-haptics');
+  const sound = $('toggle-sound');
+  haptics.checked = hapticsSupported ? hapticsEnabled : false;
+  sound.checked = soundEnabled;
+  haptics.disabled = !hapticsSupported;
+  $('feedback-note').textContent = hapticsSupported ? '' : t.hapticsUnsupported;
+}
+
+function updateDraftBanner() {
+  const t = UI[lang];
+  const banner = $('draft-banner');
+  if (!draftActive || !draftMeta) {
+    banner.hidden = true;
+    return;
+  }
+  banner.hidden = false;
+  $('draft-banner-text').textContent =
+    `${t.draftActive}: ${labelFor(CONTEXT_META, draftMeta.context)} / ${labelFor(NICHE_META, draftMeta.niche)}`;
+  $('btn-clear-draft').setAttribute('aria-label', t.draftRemove);
+}
+
+function clearDraft() {
+  localStorage.removeItem('ojinx-draft-pack');
+  window.location.href = '/';
+}
+
+/* ── PWA INSTALL ─────────────────────────────────── */
+function updateInstallUI() {
+  const t = UI[lang];
+  const button = $('btn-install');
+  const note = $('install-note');
+
+  if (isStandalone) {
+    button.hidden = true;
+    note.hidden = false;
+    note.textContent = t.installedNote;
+    return;
+  }
+
+  if (isIOS) {
+    button.hidden = true;
+    note.hidden = false;
+    note.textContent = t.installNoteIOS;
+    return;
+  }
+
+  if (deferredInstallPrompt) {
+    button.hidden = false;
+    button.textContent = t.installBtn;
+    note.hidden = true;
+    note.textContent = '';
+    return;
+  }
+
+  button.hidden = true;
+  note.hidden = false;
+  note.textContent = t.installNoteGeneric;
+}
+
+function setupInstall() {
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    updateInstallUI();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    updateInstallUI();
+  });
+
+  $('btn-install').addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    try { await deferredInstallPrompt.userChoice; } catch (error) { /* no-op */ }
+    deferredInstallPrompt = null;
+    updateInstallUI();
+  });
+}
+
 /* ── FLIP ────────────────────────────────────────── */
 /* Swap which face is painted so both faces can never overlap, even when a
    browser (notably iOS Safari) ignores backface-visibility. */
@@ -445,11 +673,13 @@ function applyFaceVisibility(showBack) {
 }
 
 function setFlipped(state, animate = true) {
+  const changed = isFlipped !== state;
   isFlipped = state;
   const flipper = $('card-flipper');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   clearTimeout(flipTimer);
 
+  if (changed && animate) feedback('flip');
   $('stage-hint').textContent = state ? UI[lang].stageHintBack : UI[lang].stageHint;
 
   if (!animate || reduced) {
@@ -533,6 +763,7 @@ function onMotion(event) {
 
     if (delta > 26 && Date.now() - lastShakeAt > 1200) {
       lastShakeAt = Date.now();
+      feedback('shake');
       drawNew('random');
     }
   }
@@ -953,9 +1184,41 @@ $('tutorial-backdrop').addEventListener('click', closeTutorial);
 $('btn-tutorial-back').addEventListener('click', prevTutorial);
 $('btn-tutorial-next').addEventListener('click', nextTutorial);
 
+$('toggle-haptics').addEventListener('change', (event) => {
+  hapticsEnabled = event.target.checked;
+  localStorage.setItem('ojinx-haptics', hapticsEnabled ? '1' : '0');
+  if (hapticsEnabled && hapticsSupported) navigator.vibrate(10);
+});
+
+$('toggle-sound').addEventListener('change', (event) => {
+  soundEnabled = event.target.checked;
+  localStorage.setItem('ojinx-sound', soundEnabled ? '1' : '0');
+  if (soundEnabled) playTone(540, .07);
+});
+
+$('btn-clear-draft').addEventListener('click', clearDraft);
+
+/* Unlock audio on the first user gesture if sound is enabled. */
+document.addEventListener('pointerdown', () => {
+  if (soundEnabled) getAudioContext();
+}, { once: true });
+document.addEventListener('keydown', () => {
+  if (soundEnabled) getAudioContext();
+}, { once: true });
+
 /* ── INIT ────────────────────────────────────────── */
 ensureSelection();
+localStorage.setItem('ojinx-lang', lang);
+localStorage.setItem('ojinx-context', context);
+localStorage.setItem('ojinx-niche', niche);
 syncHeaderHeight();
+setupInstall();
 initShake();
 applyUIStrings();
 drawNew('none');
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}

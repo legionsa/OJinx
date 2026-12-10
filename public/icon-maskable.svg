@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="OJinx">
+  <defs>
+    <linearGradient id="pink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#D0005A"/>
+      <stop offset="1" stop-color="#B5004A"/>
+    </linearGradient>
+    <linearGradient id="yellow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFD000"/>
+      <stop offset="1" stop-color="#F5B800"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#pink)"/>
+  <rect x="86" y="170" width="340" height="10" rx="5" fill="#00A3B5"/>
+  <rect x="86" y="332" width="340" height="10" rx="5" fill="#00A3B5"/>
+  <rect x="86" y="186" width="340" height="5" rx="2.5" fill="#0057A8"/>
+  <rect x="86" y="321" width="340" height="5" rx="2.5" fill="#0057A8"/>
+  <g transform="rotate(-6 256 256)">
+    <rect x="136" y="206" width="240" height="100" rx="20" fill="url(#yellow)"/>
+    <text x="256" y="278" text-anchor="middle"
+          font-family="Outfit, 'Arial Black', Arial, sans-serif"
+          font-size="76" font-weight="900" fill="#1A0A00" letter-spacing="-3">OJ</text>
+  </g>
+</svg>

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ojinx.vercel.app/schema/topic-pack.schema.json",
+  "title": "OJinx topic pack",
+  "description": "A plain JSON question pack for OJinx. Use either cards[] or the legacy easy[] + hard[] arrays, not both.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["language", "context", "niche"],
+  "properties": {
+    "language": {
+      "type": "string",
+      "enum": ["en", "id"]
+    },
+    "context": {
+      "type": "string",
+      "enum": ["indonesia", "english-general", "singapore", "malaysia", "germany"]
+    },
+    "niche": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "cards": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["easy", "hard"],
+        "properties": {
+          "easy": { "$ref": "#/$defs/prompt" },
+          "hard": { "$ref": "#/$defs/prompt" }
+        }
+      }
+    },
+    "easy": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/prompt" }
+    },
+    "hard": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/prompt" }
+    }
+  },
+  "$defs": {
+    "prompt": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "\\S"
+    }
+  },
+  "oneOf": [
+    {
+      "required": ["cards"],
+      "not": {
+        "anyOf": [{ "required": ["easy"] }, { "required": ["hard"] }]
+      }
+    },
+    {
+      "required": ["easy", "hard"],
+      "not": { "required": ["cards"] }
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "packs": [
+    {
+      "language": "en",
+      "context": "english-general",
+      "niche": "boardgames",
+      "file": "./data/en/english-general/boardgames.json"
+    },
+    {
+      "language": "en",
+      "context": "english-general",
+      "niche": "general",
+      "file": "./data/en/english-general/general.json"
+    },
+    {
+      "language": "en",
+      "context": "germany",
+      "niche": "general",
+      "file": "./data/en/germany/general.json"
+    },
+    {
+      "language": "en",
+      "context": "indonesia",
+      "niche": "general",
+      "file": "./data/en/indonesia/general.json"
+    },
+    {
+      "language": "en",
+      "context": "malaysia",
+      "niche": "general",
+      "file": "./data/en/malaysia/general.json"
+    },
+    {
+      "language": "en",
+      "context": "singapore",
+      "niche": "general",
+      "file": "./data/en/singapore/general.json"
+    },
+    {
+      "language": "id",
+      "context": "english-general",
+      "niche": "general",
+      "file": "./data/id/english-general/general.json"
+    },
+    {
+      "language": "id",
+      "context": "germany",
+      "niche": "general",
+      "file": "./data/id/germany/general.json"
+    },
+    {
+      "language": "id",
+      "context": "indonesia",
+      "niche": "boardgames",
+      "file": "./data/id/indonesia/boardgames.json"
+    },
+    {
+      "language": "id",
+      "context": "indonesia",
+      "niche": "general",
+      "file": "./data/id/indonesia/general.json"
+    },
+    {
+      "language": "id",
+      "context": "malaysia",
+      "niche": "general",
+      "file": "./data/id/malaysia/general.json"
+    },
+    {
+      "language": "id",
+      "context": "singapore",
+      "niche": "general",
+      "file": "./data/id/singapore/general.json"
+    }
+  ]
+}

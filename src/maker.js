@@ -22,6 +22,43 @@ const SAMPLE_CARDS = {
   ],
 };
 
+/* Existing packs, for duplicate detection and inventory stats. */
+const rawPacks = import.meta.glob('./data/**/*.json', { eager: true, import: 'default' });
+const EXISTING_PACK_KEYS = new Set();
+const EXISTING_EASY = new Map();
+const EXISTING_HARD = new Map();
+const EXISTING_STATS = { packs: 0, prompts: 0 };
+
+for (const [packPath, raw] of Object.entries(rawPacks)) {
+  if (packPath.endsWith('/contexts.json')) continue;
+  if (!raw || !raw.language || !raw.context || !raw.niche) continue;
+
+  const key = `${raw.language}/${raw.context}/${raw.niche}`;
+  EXISTING_PACK_KEYS.add(key);
+
+  const easy = Array.isArray(raw.cards)
+    ? raw.cards.map((card) => card && card.easy)
+    : raw.easy;
+  const hard = Array.isArray(raw.cards)
+    ? raw.cards.map((card) => card && card.hard)
+    : raw.hard;
+
+  EXISTING_STATS.packs++;
+  EXISTING_STATS.prompts += (Array.isArray(easy) ? easy.length : 0)
+    + (Array.isArray(hard) ? hard.length : 0);
+
+  (Array.isArray(easy) ? easy : []).forEach((prompt) => {
+    if (typeof prompt !== 'string' || !prompt.trim()) return;
+    const lower = prompt.trim().toLowerCase();
+    if (!EXISTING_EASY.has(lower)) EXISTING_EASY.set(lower, key);
+  });
+  (Array.isArray(hard) ? hard : []).forEach((prompt) => {
+    if (typeof prompt !== 'string' || !prompt.trim()) return;
+    const lower = prompt.trim().toLowerCase();
+    if (!EXISTING_HARD.has(lower)) EXISTING_HARD.set(lower, key);
+  });
+}
+
 const I18N = {
   en: {
     pageTitle: 'OJinx – Question Pack Maker',
@@ -32,17 +69,21 @@ const I18N = {
     guideTitle: 'Add questions to OJinx',
     steps: [
       '<strong>Download the template</strong> or copy the AI prompt.',
-      '<strong>Generate cards with AI</strong> as JSON — each card is one easy + one hard prompt.',
-      '<strong>Load the JSON here</strong> to validate and preview every card.',
-      '<strong>Place the file</strong> at <code>src/data/&lt;language&gt;/&lt;context&gt;/&lt;niche&gt;.json</code> and commit.',
+      '<strong>Generate cards with AI</strong> — each card is one easy + one hard prompt.',
+      '<strong>Load JSON, CSV, or Excel here</strong> to validate and preview every card.',
+      '<strong>Place the file</strong> at <code>src/data/&lt;language&gt;/&lt;context&gt;/&lt;niche&gt;.json</code>.',
+      '<strong>Validate and commit</strong>: run <code>npm run validate:packs</code>, then commit and deploy.',
     ],
     note: 'Language, context, and niche are plain text. Packs are bundled at build time with Vite, so there is no SQL or database to run.',
+    inventory: (packs, prompts) => `${packs} existing packs · ${prompts} prompts loaded in the app.`,
     templateBtn: 'Download template',
     copyPromptBtn: 'Copy AI prompt',
     promptSummary: 'Show the AI prompt',
     loadLabel: 'Load JSON',
-    dropHint: 'or drop a .json file here',
+    spreadsheetLabel: 'Import CSV/Excel',
+    dropHint: 'drop .json here, or load a CSV/Excel sheet',
     downloadBtn: 'Download pack',
+    tryInAppBtn: 'Try in app',
     detailsTitle: 'Pack details',
     detailsHint: 'Plain JSON metadata',
     languageLabel: 'Language',
@@ -51,6 +92,10 @@ const I18N = {
     cardsLabel: 'Cards',
     addCard: '+ Add card',
     removeCard: (n) => `Remove card ${n}`,
+    bulkSummary: 'Bulk paste',
+    bulkHint: 'Paste one card per line as <code>easy | hard</code> (or easy + Tab + hard).',
+    bulkPlaceholder: 'Best pizza toppings | Pizza toppings nobody should order',
+    bulkAdd: 'Add rows',
     easyLabel: 'Easy (yellow)',
     hardLabel: 'Hard (pink)',
     easyPlaceholder: 'e.g. Best pizza toppings',
@@ -58,6 +103,7 @@ const I18N = {
     previewTitle: 'Preview',
     previewHint: 'Yellow = easy front · Pink = hard back',
     previewEmpty: 'Cards will appear here once you add them.',
+    stats: (cards, prompts, average) => `Cards: ${cards} · Prompts: ${prompts} · Avg ${average} words`,
     formatTitle: 'JSON format',
     formatNote: 'Older packs may use separate <code>"easy"</code> and <code>"hard"</code> string arrays. New packs should use <code>"cards"</code>. Both formats are accepted by the validator and by the app.',
     footerText: 'OJinx Maker · Plain JSON packs · ',
@@ -69,7 +115,14 @@ const I18N = {
     statusWarnings: (count, first) => `Valid with ${count} warning${count === 1 ? '' : 's'}: ${first}`,
     statusLoaded: (name) => `Loaded ${name}. `,
     statusLoadError: (message) => `Could not load JSON: ${message}`,
+    draftOpened: 'Draft saved. Opening OJinx in a new tab…',
+    spreadsheetLoaded: (name, count) => `Imported ${count} cards from ${name}. `,
+    spreadsheetEmpty: 'No cards found in the spreadsheet.',
+    spreadsheetFailed: (message) => `Could not import spreadsheet: ${message}`,
     errors: {
+      packExists: (key) => `A pack for ${key} already exists; committing will duplicate or replace it.`,
+      existsEasy: (n, key) => `Card ${n}: easy prompt already exists in ${key}.`,
+      existsHard: (n, key) => `Card ${n}: hard prompt already exists in ${key}.`,
       language: 'Language must be "en" or "id".',
       context: 'Choose a supported context.',
       niche: 'Niche must be lowercase letters, numbers, and hyphens (e.g. general, boardgames).',
@@ -115,17 +168,21 @@ Rules:
     guideTitle: 'Menambahkan soal ke OJinx',
     steps: [
       '<strong>Unduh template</strong> atau salin prompt AI.',
-      '<strong>Buat kartu dengan AI</strong> dalam format JSON — setiap kartu berisi satu soal mudah + satu soal susah.',
-      '<strong>Muat JSON di sini</strong> untuk memvalidasi dan melihat pratinjau setiap kartu.',
-      '<strong>Letakkan file</strong> di <code>src/data/&lt;bahasa&gt;/&lt;konteks&gt;/&lt;niche&gt;.json</code> lalu commit.',
+      '<strong>Buat kartu dengan AI</strong> — setiap kartu berisi satu soal mudah + satu soal susah.',
+      '<strong>Muat JSON, CSV, atau Excel di sini</strong> untuk memvalidasi dan melihat pratinjau setiap kartu.',
+      '<strong>Letakkan file</strong> di <code>src/data/&lt;bahasa&gt;/&lt;konteks&gt;/&lt;niche&gt;.json</code>.',
+      '<strong>Validasi dan commit</strong>: jalankan <code>npm run validate:packs</code>, lalu commit dan deploy.',
     ],
     note: 'Bahasa, konteks, dan niche adalah teks biasa. Paket digabungkan saat build dengan Vite, jadi tidak perlu SQL atau database.',
+    inventory: (packs, prompts) => `${packs} paket tersedia · ${prompts} soal dimuat di aplikasi.`,
     templateBtn: 'Unduh template',
     copyPromptBtn: 'Salin prompt AI',
     promptSummary: 'Lihat prompt AI',
     loadLabel: 'Muat JSON',
-    dropHint: 'atau tarik file .json ke sini',
+    spreadsheetLabel: 'Impor CSV/Excel',
+    dropHint: 'tarik .json ke sini, atau muat sheet CSV/Excel',
     downloadBtn: 'Unduh paket',
+    tryInAppBtn: 'Coba di app',
     detailsTitle: 'Detail paket',
     detailsHint: 'Metadata JSON murni',
     languageLabel: 'Bahasa',
@@ -134,6 +191,10 @@ Rules:
     cardsLabel: 'Kartu',
     addCard: '+ Tambah kartu',
     removeCard: (n) => `Hapus kartu ${n}`,
+    bulkSummary: 'Tempel massal',
+    bulkHint: 'Tempel satu kartu per baris sebagai <code>mudah | susah</code> (atau mudah + Tab + susah).',
+    bulkPlaceholder: 'Topping pizza favorit | Topping pizza yang tidak boleh dipesan',
+    bulkAdd: 'Tambah baris',
     easyLabel: 'Mudah (kuning)',
     hardLabel: 'Susah (pink)',
     easyPlaceholder: 'mis. Topping pizza favorit',
@@ -141,6 +202,7 @@ Rules:
     previewTitle: 'Pratinjau',
     previewHint: 'Kuning = depan mudah · Pink = balik susah',
     previewEmpty: 'Kartu akan muncul di sini setelah kamu menambahkannya.',
+    stats: (cards, prompts, average) => `Kartu: ${cards} · Soal: ${prompts} · Rata-rata ${average} kata`,
     formatTitle: 'Format JSON',
     formatNote: 'Paket lama boleh memakai array string <code>"easy"</code> dan <code>"hard"</code> terpisah. Paket baru sebaiknya memakai <code>"cards"</code>. Kedua format diterima validator dan aplikasi.',
     footerText: 'OJinx Maker · Paket JSON murni · ',
@@ -152,7 +214,14 @@ Rules:
     statusWarnings: (count, first) => `Valid dengan ${count} peringatan: ${first}`,
     statusLoaded: (name) => `${name} dimuat. `,
     statusLoadError: (message) => `Gagal memuat JSON: ${message}`,
+    draftOpened: 'Draf disimpan. Membuka OJinx di tab baru…',
+    spreadsheetLoaded: (name, count) => `${count} kartu diimpor dari ${name}. `,
+    spreadsheetEmpty: 'Tidak ada kartu di spreadsheet.',
+    spreadsheetFailed: (message) => `Gagal mengimpor spreadsheet: ${message}`,
     errors: {
+      packExists: (key) => `Paket untuk ${key} sudah ada; commit akan menduplikasi atau menggantinya.`,
+      existsEasy: (n, key) => `Kartu ${n}: soal mudah sudah ada di ${key}.`,
+      existsHard: (n, key) => `Kartu ${n}: soal susah sudah ada di ${key}.`,
       language: 'Bahasa harus "en" atau "id".',
       context: 'Pilih konteks yang didukung.',
       niche: 'Niche harus huruf kecil, angka, dan tanda hubung (mis. general, boardgames).',
@@ -318,8 +387,14 @@ function validatePack(pack) {
     errors.push(copy.errors.noCards);
   }
 
+  const packKey = `${pack.language}/${pack.context}/${pack.niche}`;
+  if (EXISTING_PACK_KEYS.has(packKey)) {
+    warnings.push(copy.errors.packExists(packKey));
+  }
+
   const seenEasy = new Set();
   const seenHard = new Set();
+  let crossWarnings = 0;
 
   pack.cards.forEach((card, index) => {
     const n = index + 1;
@@ -328,17 +403,29 @@ function validatePack(pack) {
     if (!card.hard) errors.push(copy.errors.hardMissing(n));
 
     if (card.easy) {
-      const key = card.easy.toLowerCase();
-      if (seenEasy.has(key)) warnings.push(copy.errors.duplicateEasy(n));
-      seenEasy.add(key);
+      const promptKey = card.easy.toLowerCase();
+      if (seenEasy.has(promptKey)) warnings.push(copy.errors.duplicateEasy(n));
+      seenEasy.add(promptKey);
       if (card.easy.length > 100) warnings.push(copy.errors.longEasy(n));
+
+      const existing = EXISTING_EASY.get(promptKey);
+      if (existing && existing !== packKey && crossWarnings < 3) {
+        warnings.push(copy.errors.existsEasy(n, existing));
+        crossWarnings++;
+      }
     }
 
     if (card.hard) {
-      const key = card.hard.toLowerCase();
-      if (seenHard.has(key)) warnings.push(copy.errors.duplicateHard(n));
-      seenHard.add(key);
+      const promptKey = card.hard.toLowerCase();
+      if (seenHard.has(promptKey)) warnings.push(copy.errors.duplicateHard(n));
+      seenHard.add(promptKey);
       if (card.hard.length > 100) warnings.push(copy.errors.longHard(n));
+
+      const existing = EXISTING_HARD.get(promptKey);
+      if (existing && existing !== packKey && crossWarnings < 3) {
+        warnings.push(copy.errors.existsHard(n, existing));
+        crossWarnings++;
+      }
     }
   });
 
@@ -407,7 +494,21 @@ function refresh() {
   $('target-path').textContent =
     `${copy.pathPrefix} src/data/${pack.language}/${pack.context}/${pack.niche || 'niche'}.json`;
   $('btn-download').disabled = errors.length > 0 || pack.cards.length === 0;
+  $('btn-try-app').disabled = errors.length > 0 || pack.cards.length === 0;
   $('ai-prompt').textContent = buildPrompt(pack);
+
+  const prompts = pack.cards.reduce(
+    (total, card) => total + (card.easy ? 1 : 0) + (card.hard ? 1 : 0),
+    0,
+  );
+  const words = pack.cards
+    .flatMap((card) => [card.easy, card.hard])
+    .filter(Boolean)
+    .join(' ')
+    .split(/\s+/)
+    .filter(Boolean).length;
+  const average = prompts ? (words / prompts).toFixed(1) : '0.0';
+  $('maker-stats').textContent = copy.stats(pack.cards.length, prompts, average);
 
   renderPreview(pack);
 }
@@ -458,6 +559,137 @@ async function loadFile(file) {
     $('status').className = 'maker-status error';
     $('status').textContent = copy.statusLoadError(err.message);
   }
+}
+
+function applyImportedCards(nextCards) {
+  if (!nextCards.length) return;
+  const onlyBlank = cards.length === 1 && !cards[0].easy && !cards[0].hard;
+  cards = onlyBlank ? nextCards : [...cards, ...nextCards];
+  renderCards();
+  refresh();
+}
+
+function parseDelimitedRows(text) {
+  const delimiter = text.includes('\t') && !text.includes(',')
+    ? '\t'
+    : text.includes(';') && !text.includes(',')
+      ? ';'
+      : ',';
+
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let quoted = false;
+
+  for (let index = 0; index < text.length; index++) {
+    const char = text[index];
+
+    if (quoted) {
+      if (char === '"') {
+        if (text[index + 1] === '"') {
+          cell += '"';
+          index++;
+        } else {
+          quoted = false;
+        }
+      } else {
+        cell += char;
+      }
+    } else if (char === '"') {
+      quoted = true;
+    } else if (char === delimiter) {
+      row.push(cell);
+      cell = '';
+    } else if (char === '\n') {
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = '';
+    } else if (char !== '\r') {
+      cell += char;
+    }
+  }
+
+  if (cell || row.length) {
+    row.push(cell);
+    rows.push(row);
+  }
+
+  return rows.map((cells) => cells.map((value) => String(value).trim()));
+}
+
+function rowsToCards(rows) {
+  const filtered = rows.filter((cells) => cells.some((cell) => cell !== ''));
+  if (!filtered.length) return [];
+
+  const first = filtered[0].map((cell) => cell.toLowerCase());
+  const hasHeader =
+    (first.includes('easy') && first.includes('hard'))
+    || (first.includes('mudah') && first.includes('susah'));
+  const start = hasHeader ? 1 : 0;
+
+  return filtered
+    .slice(start)
+    .map((cells) => ({ easy: cells[0] || '', hard: cells[1] || '' }))
+    .filter((card) => card.easy || card.hard);
+}
+
+async function importSpreadsheet(file) {
+  const copy = t();
+
+  try {
+    let rows;
+
+    if (/\.(xlsx|xls)$/i.test(file.name)) {
+      const XLSX = await import('xlsx');
+      const data = await file.arrayBuffer();
+      const workbook = XLSX.read(data, { type: 'array' });
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      rows = XLSX.utils.sheet_to_json(sheet, { header: 1, blankrows: false, defval: '' });
+    } else {
+      rows = parseDelimitedRows(await file.text());
+    }
+
+    const nextCards = rowsToCards(rows.map((cells) => cells.map((cell) => String(cell ?? '').trim())));
+    if (!nextCards.length) throw new Error(copy.spreadsheetEmpty);
+
+    applyImportedCards(nextCards);
+    $('status').textContent =
+      `${copy.spreadsheetLoaded(file.name, nextCards.length)}${$('status').textContent}`;
+  } catch (error) {
+    $('status').className = 'maker-status error';
+    $('status').textContent = copy.spreadsheetFailed(error.message);
+  }
+}
+
+function addBulkRows() {
+  const rows = $('bulk-input').value
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const parts = line.includes('\t') ? line.split('\t') : line.split('|');
+      return { easy: (parts[0] || '').trim(), hard: (parts[1] || '').trim() };
+    })
+    .filter((card) => card.easy || card.hard);
+
+  if (!rows.length) return;
+  applyImportedCards(rows);
+  $('bulk-input').value = '';
+}
+
+function tryInApp() {
+  const pack = collectPack();
+  const { errors } = validatePack(pack);
+  if (errors.length) {
+    refresh();
+    return;
+  }
+
+  localStorage.setItem('ojinx-draft-pack', JSON.stringify(pack));
+  window.open('/?draft=1', '_blank', 'noopener');
+  $('status').className = 'maker-status ok';
+  $('status').textContent = t().draftOpened;
 }
 
 function saveJson(pack, filename) {
@@ -525,12 +757,15 @@ function applyMakerLang() {
   $('maker-guide-title').textContent = copy.guideTitle;
   $('maker-steps').innerHTML = copy.steps.map((step) => `<li>${step}</li>`).join('');
   $('maker-note').textContent = copy.note;
+  $('maker-inventory').textContent = copy.inventory(EXISTING_STATS.packs, EXISTING_STATS.prompts);
 
   $('btn-template').textContent = copy.templateBtn;
   $('btn-copy-prompt').textContent = copy.copyPromptBtn;
   $('maker-prompt-summary').textContent = copy.promptSummary;
   $('maker-load-label').textContent = copy.loadLabel;
+  $('maker-spreadsheet-label').textContent = copy.spreadsheetLabel;
   $('maker-drop-hint').textContent = copy.dropHint;
+  $('btn-try-app').textContent = copy.tryInAppBtn;
   $('btn-download').textContent = copy.downloadBtn;
 
   $('maker-details-title').textContent = copy.detailsTitle;
@@ -540,6 +775,10 @@ function applyMakerLang() {
   $('maker-niche-label').textContent = copy.nicheLabel;
   $('maker-cards-label').textContent = copy.cardsLabel;
   $('btn-add-card').textContent = copy.addCard;
+  $('maker-bulk-summary').textContent = copy.bulkSummary;
+  $('maker-bulk-hint').innerHTML = copy.bulkHint;
+  $('bulk-input').placeholder = copy.bulkPlaceholder;
+  $('btn-bulk-add').textContent = copy.bulkAdd;
 
   $('maker-preview-title').textContent = copy.previewTitle;
   $('maker-preview-hint').textContent = copy.previewHint;
@@ -606,6 +845,12 @@ $('file-input').addEventListener('change', (event) => {
   event.target.value = '';
 });
 
+$('spreadsheet-input').addEventListener('change', (event) => {
+  const file = event.target.files && event.target.files[0];
+  if (file) importSpreadsheet(file);
+  event.target.value = '';
+});
+
 const dropZone = $('drop-zone');
 ['dragenter', 'dragover'].forEach((type) => {
   dropZone.addEventListener(type, (event) => {
@@ -621,9 +866,13 @@ const dropZone = $('drop-zone');
 });
 dropZone.addEventListener('drop', (event) => {
   const file = event.dataTransfer.files && event.dataTransfer.files[0];
-  if (file) loadFile(file);
+  if (!file) return;
+  if (/\.(csv|tsv|xlsx|xls)$/i.test(file.name)) importSpreadsheet(file);
+  else loadFile(file);
 });
 
+$('btn-bulk-add').addEventListener('click', addBulkRows);
+$('btn-try-app').addEventListener('click', tryInApp);
 $('btn-download').addEventListener('click', downloadPack);
 $('btn-template').addEventListener('click', downloadTemplate);
 $('btn-copy-prompt').addEventListener('click', copyPrompt);
@@ -632,3 +881,9 @@ $('maker-lang-id').addEventListener('click', () => setMakerLang('id'));
 
 /* ── INIT ────────────────────────────────────────── */
 applyMakerLang();
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
