@@ -1,0 +1,47 @@
+{
+  "language": "en",
+  "context": "english-general",
+  "niche": "boardgames",
+  "cards": [
+    {
+      "easy": "Board games everyone has played",
+      "hard": "Board games people pretend to understand"
+    },
+    {
+      "easy": "Party games that always get loud",
+      "hard": "Party games that ruin friendships"
+    },
+    {
+      "easy": "Things you say while playing a board game",
+      "hard": "Bad habits of board game players"
+    },
+    {
+      "easy": "Board games good for couples",
+      "hard": "Board games couples should never play together"
+    },
+    {
+      "easy": "Reasons a board game takes too long",
+      "hard": "Reasons a board game night fails"
+    },
+    {
+      "easy": "Game components you always lose",
+      "hard": "Board game components that are useless"
+    },
+    {
+      "easy": "Board games people buy but never play",
+      "hard": "Board games with too many rules"
+    },
+    {
+      "easy": "Things that happen during a board game explanation",
+      "hard": "Signs someone is cheating in a board game"
+    },
+    {
+      "easy": "Board games that are better with snacks",
+      "hard": "Board games that make people angry"
+    },
+    {
+      "easy": "Reasons to quit a board game early",
+      "hard": "Board game mechanics that confuse beginners"
+    }
+  ]
+}

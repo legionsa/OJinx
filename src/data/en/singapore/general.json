@@ -1,0 +1,47 @@
+{
+  "language": "en",
+  "context": "singapore",
+  "niche": "general",
+  "cards": [
+    {
+      "easy": "Singapore hawker dishes everyone orders",
+      "hard": "Singapore dishes visitors always mispronounce"
+    },
+    {
+      "easy": "Things you see at a Singapore MRT station",
+      "hard": "Unwritten rules on the Singapore MRT"
+    },
+    {
+      "easy": "Singapore landmarks tourists visit",
+      "hard": "Singapore attractions locals avoid"
+    },
+    {
+      "easy": "Singlish words people pick up",
+      "hard": "Singlish phrases that confuse foreigners"
+    },
+    {
+      "easy": "Things to do at East Coast Park",
+      "hard": "Singapore habits that surprise expats"
+    },
+    {
+      "easy": "Singapore snacks people miss abroad",
+      "hard": "Singapore foods that are an acquired taste"
+    },
+    {
+      "easy": "Places to eat at 2am in Singapore",
+      "hard": "Singapore rules people break anyway"
+    },
+    {
+      "easy": "Things in a Singapore HDB flat",
+      "hard": "Singapore costs that shock newcomers"
+    },
+    {
+      "easy": "Singapore festivals people celebrate",
+      "hard": "Singapore traditions outsiders misunderstand"
+    },
+    {
+      "easy": "Popular drinks in Singapore",
+      "hard": "Singapore things you can't live without"
+    }
+  ]
+}

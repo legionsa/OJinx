@@ -1,0 +1,47 @@
+{
+  "language": "en",
+  "context": "germany",
+  "niche": "general",
+  "cards": [
+    {
+      "easy": "German foods everyone knows",
+      "hard": "German dishes foreigners find surprising"
+    },
+    {
+      "easy": "Things you see at a German train station",
+      "hard": "Unwritten rules on German public transport"
+    },
+    {
+      "easy": "German words foreigners learn first",
+      "hard": "German compound words that confuse people"
+    },
+    {
+      "easy": "Things to do in Berlin",
+      "hard": "German habits that surprise visitors"
+    },
+    {
+      "easy": "German snacks people miss abroad",
+      "hard": "German foods that are an acquired taste"
+    },
+    {
+      "easy": "German festivals people look forward to",
+      "hard": "German traditions outsiders misunderstand"
+    },
+    {
+      "easy": "Things in a German apartment",
+      "hard": "German rules people break anyway"
+    },
+    {
+      "easy": "Popular drinks in Germany",
+      "hard": "German things you can't do without"
+    },
+    {
+      "easy": "German places tourists visit",
+      "hard": "German places locals keep secret"
+    },
+    {
+      "easy": "Things you do during a German winter",
+      "hard": "German habits that confuse foreigners"
+    }
+  ]
+}

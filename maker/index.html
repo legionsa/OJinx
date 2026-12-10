@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="OJinx Question Pack Maker – build and validate plain JSON question packs for OJinx." />
+  <meta name="theme-color" content="#B5004A" />
+  <title>OJinx – Question Pack Maker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+</head>
+<body>
+
+  <a href="#maker-main" class="skip-link">Skip to maker</a>
+
+  <header class="maker-header">
+    <a class="maker-back" href="/">← Back to OJinx</a>
+    <h1 class="logo" aria-label="OJinx">O<span class="o">Jinx</span></h1>
+    <p class="tagline">Question Pack Maker · plain JSON, no database</p>
+  </header>
+
+  <main id="maker-main" class="maker-main">
+
+    <section class="maker-card maker-guide">
+      <h2>Add questions to OJinx</h2>
+      <ol class="maker-steps">
+        <li><strong>Download the template</strong> or copy the AI prompt.</li>
+        <li><strong>Generate cards with AI</strong> as JSON — each card is one easy + one hard prompt.</li>
+        <li><strong>Load the JSON here</strong> to validate and preview every card.</li>
+        <li><strong>Place the file</strong> at <code>src/data/&lt;language&gt;/&lt;context&gt;/&lt;niche&gt;.json</code> and commit.</li>
+      </ol>
+      <p class="maker-note">
+        Language, context, and niche are plain text. Packs are bundled at build time with Vite,
+        so there is no SQL or database to run.
+      </p>
+      <p class="maker-note" lang="id">
+        <strong>Ringkas:</strong> unduh template atau salin prompt AI, buat pasangan easy/hard
+        dalam JSON, muat di sini untuk validasi, lalu simpan ke
+        <code>src/data/&lt;bahasa&gt;/&lt;konteks&gt;/&lt;niche&gt;.json</code> dan commit.
+      </p>
+      <div class="maker-actions">
+        <button class="maker-btn primary" id="btn-template" type="button">Download template</button>
+        <button class="maker-btn" id="btn-copy-prompt" type="button">Copy AI prompt</button>
+      </div>
+      <details class="maker-details">
+        <summary>Show the AI prompt</summary>
+        <pre class="maker-code" id="ai-prompt"></pre>
+      </details>
+    </section>
+
+    <section class="maker-card">
+      <div class="maker-toolbar" id="drop-zone">
+        <label class="maker-file">
+          <span>Load JSON</span>
+          <input type="file" id="file-input" accept=".json,application/json" />
+        </label>
+        <span class="maker-hint">or drop a .json file here</span>
+        <button class="maker-btn primary" id="btn-download" type="button" disabled>Download pack</button>
+      </div>
+      <p class="maker-status" id="status" role="status"></p>
+      <p class="maker-path" id="target-path"></p>
+    </section>
+
+    <section class="maker-card">
+      <div class="maker-section-head">
+        <h2>Pack details</h2>
+        <span class="maker-hint">Plain JSON metadata</span>
+      </div>
+      <div class="maker-grid">
+        <label>Language<select id="meta-language"></select></label>
+        <label>Context<select id="meta-context"></select></label>
+        <label>Niche<input id="meta-niche" type="text" value="general" spellcheck="false" /></label>
+      </div>
+
+      <div class="maker-section-head maker-cards-head">
+        <h2>Cards <span class="maker-pill" id="card-count">0</span></h2>
+        <button class="maker-btn" id="btn-add-card" type="button">+ Add card</button>
+      </div>
+      <div class="maker-cards" id="cards-list"></div>
+    </section>
+
+    <section class="maker-card">
+      <div class="maker-section-head">
+        <h2>Preview</h2>
+        <span class="maker-hint">Yellow = easy front · Pink = hard back</span>
+      </div>
+      <div class="maker-preview-list" id="preview"></div>
+    </section>
+
+    <section class="maker-card maker-format">
+      <h2>JSON format</h2>
+      <pre class="maker-code">{
+  "language": "en",
+  "context": "singapore",
+  "niche": "general",
+  "cards": [
+    { "easy": "Easy yellow prompt", "hard": "Harder pink prompt" }
+  ]
+}</pre>
+      <p class="maker-note">
+        Older packs may use separate <code>"easy"</code> and <code>"hard"</code> string arrays.
+        New packs should use <code>"cards"</code>. Both formats are accepted by the validator
+        and by the app.
+      </p>
+    </section>
+
+  </main>
+
+  <footer>
+    OJinx Maker · Plain JSON packs · <a href="/">Back to the game</a>
+  </footer>
+
+  <script type="module" src="/src/maker.js"></script>
+</body>
+</html>

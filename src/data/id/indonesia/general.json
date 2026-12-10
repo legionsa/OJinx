@@ -1,4 +1,7 @@
-export const topics = {
+{
+  "language": "id",
+  "context": "indonesia",
+  "niche": "general",
   "easy": [
     "Topping pizza favorit",
     "Jenis es krim",
@@ -924,4 +927,4 @@ export const topics = {
     "Hal yang dianggap orang seksi",
     "Hal yang diharapkan orang dari pasangannya"
   ]
-};
+}

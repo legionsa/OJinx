@@ -1,0 +1,47 @@
+{
+  "language": "en",
+  "context": "malaysia",
+  "niche": "general",
+  "cards": [
+    {
+      "easy": "Malaysian street food everyone loves",
+      "hard": "Malaysian dishes foreigners can't name"
+    },
+    {
+      "easy": "Things you see at a Malaysian mamak",
+      "hard": "Unwritten rules at a Malaysian mamak"
+    },
+    {
+      "easy": "Malaysian snacks from childhood",
+      "hard": "Malaysian flavors that are an acquired taste"
+    },
+    {
+      "easy": "Places to visit in Malaysia",
+      "hard": "Malaysian places locals keep secret"
+    },
+    {
+      "easy": "Malaysian words foreigners learn first",
+      "hard": "Malaysian slang that confuses tourists"
+    },
+    {
+      "easy": "Things you do during a Malaysian traffic jam",
+      "hard": "Malaysian road habits that surprise visitors"
+    },
+    {
+      "easy": "Malaysian drinks people order",
+      "hard": "Malaysian foods that are secretly sweet"
+    },
+    {
+      "easy": "Malaysian festivals people look forward to",
+      "hard": "Malaysian traditions outsiders misunderstand"
+    },
+    {
+      "easy": "Things sold at a Malaysian night market",
+      "hard": "Malaysian etiquette rules visitors should know"
+    },
+    {
+      "easy": "Malaysian islands people want to visit",
+      "hard": "Malaysian myths people still believe"
+    }
+  ]
+}

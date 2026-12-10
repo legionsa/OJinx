@@ -1,0 +1,47 @@
+{
+  "language": "id",
+  "context": "singapore",
+  "niche": "general",
+  "cards": [
+    {
+      "easy": "Makanan Singapura yang semua orang suka",
+      "hard": "Makanan Singapura yang orang Indonesia anggap aneh"
+    },
+    {
+      "easy": "Hal yang kamu lihat di MRT Singapura",
+      "hard": "Aturan tak tertulis di MRT Singapura"
+    },
+    {
+      "easy": "Tempat wisata di Singapura",
+      "hard": "Tempat di Singapura yang lebih disukai warga lokal"
+    },
+    {
+      "easy": "Kata Singlish yang sering ditiru",
+      "hard": "Frasa Singlish yang bikin bingung"
+    },
+    {
+      "easy": "Jajanan Singapura yang dicari orang Indonesia",
+      "hard": "Makanan Singapura yang rasanya mengejutkan"
+    },
+    {
+      "easy": "Hal yang dilakukan orang Singapura saat akhir pekan",
+      "hard": "Kebiasaan orang Singapura yang bikin kagum"
+    },
+    {
+      "easy": "Minuman populer di Singapura",
+      "hard": "Barang di Singapura yang mahal banget"
+    },
+    {
+      "easy": "Festival di Singapura yang ramai",
+      "hard": "Tradisi Singapura yang sering disalahpahami"
+    },
+    {
+      "easy": "Barang yang ada di flat HDB",
+      "hard": "Aturan di Singapura yang sering dilanggar"
+    },
+    {
+      "easy": "Tempat makan larut malam di Singapura",
+      "hard": "Hal yang tidak bisa dilakukan tanpa di Singapura"
+    }
+  ]
+}

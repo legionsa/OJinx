@@ -1,0 +1,47 @@
+{
+  "language": "en",
+  "context": "indonesia",
+  "niche": "general",
+  "cards": [
+    {
+      "easy": "Indonesian street food everyone loves",
+      "hard": "Indonesian dishes foreigners find confusing"
+    },
+    {
+      "easy": "Places to visit in Indonesia",
+      "hard": "Indonesian traditions tourists misunderstand"
+    },
+    {
+      "easy": "Things you see on a Jakarta commute",
+      "hard": "Reasons Jakarta traffic is legendary"
+    },
+    {
+      "easy": "Indonesian snacks from childhood",
+      "hard": "Indonesian flavors that are an acquired taste"
+    },
+    {
+      "easy": "Ways to eat rice in Indonesia",
+      "hard": "Indonesian foods that are secretly sweet"
+    },
+    {
+      "easy": "Indonesian words foreigners learn first",
+      "hard": "Indonesian slang that confuses tourists"
+    },
+    {
+      "easy": "Things sold at a warung",
+      "hard": "Indonesian habits that surprise visitors"
+    },
+    {
+      "easy": "Indonesian holidays people look forward to",
+      "hard": "Indonesian etiquette rules visitors should know"
+    },
+    {
+      "easy": "Popular Indonesian drinks",
+      "hard": "Indonesian ingredients you can't find abroad"
+    },
+    {
+      "easy": "Islands in Indonesia people want to visit",
+      "hard": "Indonesian myths people still believe"
+    }
+  ]
+}

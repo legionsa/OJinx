@@ -1,0 +1,47 @@
+{
+  "language": "id",
+  "context": "english-general",
+  "niche": "general",
+  "cards": [
+    {
+      "easy": "Makanan internasional yang semua orang suka",
+      "hard": "Makanan asing yang orang Indonesia sulit terima"
+    },
+    {
+      "easy": "Film Hollywood yang semua orang pernah nonton",
+      "hard": "Film luar yang orang Indonesia salah paham"
+    },
+    {
+      "easy": "Lagu bahasa Inggris yang semua orang hafal",
+      "hard": "Lirik bahasa Inggris yang sering salah dinyanyikan"
+    },
+    {
+      "easy": "Kata bahasa Inggris yang pertama dipelajari",
+      "hard": "Istilah internet bahasa Inggris yang membingungkan"
+    },
+    {
+      "easy": "Tempat wisata luar negeri yang ingin dikunjungi",
+      "hard": "Kebiasaan orang luar yang bikin orang Indonesia kaget"
+    },
+    {
+      "easy": "Aplikasi luar negeri yang semua orang pakai",
+      "hard": "Budaya luar negeri yang sulit ditiru orang Indonesia"
+    },
+    {
+      "easy": "Makanan cepat saji yang paling populer",
+      "hard": "Makanan global yang aneh buat orang Indonesia"
+    },
+    {
+      "easy": "Series luar negeri yang sering dibahas",
+      "hard": "Ending series luar negeri yang bikin kecewa"
+    },
+    {
+      "easy": "Olahraga luar negeri yang ditonton orang Indonesia",
+      "hard": "Aturan olahraga luar negeri yang membingungkan"
+    },
+    {
+      "easy": "Sebutan negara yang sering ditanyakan",
+      "hard": "Stereotip tentang orang luar yang ternyata salah"
+    }
+  ]
+}

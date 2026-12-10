@@ -1,6 +1,6 @@
 # OJinx — Topic Card Generator
 
-A free, mobile-first companion web app for **JinxO**, the competitive word-association party game by **Tabletoys Games**. OJinx draws random topic cards on screen so you can play JinxO without the physical card deck — in English or Indonesian. Every card has an easy yellow front and a harder pink back: swipe up to reveal it.
+A free, mobile-first companion web app for **JinxO**, the competitive word-association party game by **Tabletoys Games**. OJinx draws random topic cards on screen so you can play JinxO without the physical card deck — in English or Indonesian, with question contexts for Indonesia, English General, Singapore, Malaysia, and Germany. Every card has an easy yellow front and a harder pink back: swipe up to reveal it.
 
 **Live demo:** https://ojinx.vercel.app/
 
@@ -8,16 +8,20 @@ A free, mobile-first companion web app for **JinxO**, the competitive word-assoc
 
 ## What it does
 
-- Draws a random card pair from a pool of 900+ prompts per language: one easy and one hard.
+- 2,200+ prompts split into language, context, and niche packs.
+- **Question contexts:** Indonesia (default), English General, Singapore, Malaysia, Germany.
+- **Niches:** General and Board Games, with support for any new niche added as JSON.
 - Every card is two-sided: **yellow front = easy**, **pink back = harder**.
 - Full English and Indonesian translations, switchable on the fly.
 - No repeated questions until the current deck is exhausted.
 - Mobile-first layout with the card centred on screen and a swipeable 3D flip.
-- Settings live in a bottom sheet: language, tutorial, gestures, and shake-to-random.
+- Settings live in a bottom sheet: language, question context, niche, tutorial, gestures, and shake-to-random.
 - Interactive tutorial with an animated yellow/pink demo card that shows every gesture.
 - Swipe left to review the previous card, swipe right for a new one, swipe up/down to flip between the two questions.
 - Shake your phone for a random card (with an iOS motion-permission prompt).
 - Keyboard support (`←` / `→` navigate, `↑` / `↓` flip, `Space` / `Enter` draw) and screen-reader announcements.
+- **No database:** question packs are plain JSON imported at build time.
+- **Question maker at `/maker/`** to validate and build new packs, then commit them.
 
 ---
 
@@ -30,6 +34,8 @@ A free, mobile-first companion web app for **JinxO**, the competitive word-assoc
 | Markup | HTML5 |
 | Styling | Plain CSS (custom properties, 3D transforms, responsive, reduced-motion support) |
 | Interaction | Pointer events (swipe), DeviceMotion (shake), Web Animations via CSS |
+| Question data | Plain JSON in `src/data`, bundled with Vite glob imports |
+| Persistence | `localStorage` for language, context, niche, and shake preference |
 | Hosting | [Vercel](https://vercel.com/) |
 | Runtime dependencies | None |
 
@@ -67,7 +73,7 @@ The repo includes `vercel.json`, so importing the project into Vercel is enough.
 ### Playing
 
 1. Open the app — the card sits in the middle of the screen showing an **easy yellow** question.
-2. Tap the gear to open the **settings bottom sheet** and pick **EN** or **ID**.
+2. Tap the gear to open the **settings bottom sheet** and pick a language, a **question context**, and a **niche**.
 3. Swipe **up** to flip the card and reveal the **harder pink** question.
 4. Swipe **down** to go back to the yellow question.
 5. Swipe **right** for a new card, **left** for the previous one.
@@ -103,18 +109,102 @@ On iOS, shake requires permission: open settings and tap **Enable shake for rand
 
 ```text
 OJinx/
-├── index.html          # App shell and marketing copy
+├── index.html            # App shell and marketing copy
+├── maker/
+│   └── index.html        # /maker/ question pack validator + builder
 ├── src/
-│   ├── main.js         # UI logic, card drawing, i18n strings
-│   ├── style.css       # Full styling
-│   ├── topics-en.js    # English topics, split into easy/hard
-│   └── topics-id.js    # Indonesian topics, split into easy/hard
+│   ├── main.js           # UI logic, card drawing, pack selection, i18n
+│   ├── style.css         # App styling
+│   ├── maker.js          # Maker logic (validation, preview, export)
+│   ├── maker.css         # Maker-only styling
+│   └── data/
+│       ├── contexts.json # Context + niche labels
+│       ├── en/           # English packs
+│       │   ├── english-general/general.json
+│       │   ├── english-general/boardgames.json
+│       │   ├── indonesia/general.json
+│       │   ├── singapore/general.json
+│       │   ├── malaysia/general.json
+│       │   └── germany/general.json
+│       └── id/           # Indonesian packs (same structure)
 ├── vite.config.js
 ├── vercel.json
 └── package.json
 ```
 
-Topics live in plain arrays, so adding new prompts is just adding strings to the `easy` or `hard` array in both topic files.
+Question packs are plain JSON, so adding content is just adding a file and committing it. No database is required.
+
+---
+
+## Question packs (JSON)
+
+Every question comes from a plain JSON pack. There is no SQL, no database, and no backend: packs live in the repo and are bundled by Vite at build time with `import.meta.glob`.
+
+### Dimensions
+
+| Dimension | Values |
+| --- | --- |
+| **Language** | `en` (English), `id` (Bahasa Indonesia) |
+| **Context** | `indonesia`, `english-general`, `singapore`, `malaysia`, `germany` |
+| **Niche** | `general`, `boardgames`, and any new slug you add |
+
+The app defaults to **`id` / `indonesia` / `general`**. Selections are remembered in `localStorage`.
+
+### Folder layout
+
+```text
+src/data/
+├── contexts.json
+├── en/
+│   ├── english-general/general.json
+│   ├── english-general/boardgames.json
+│   ├── indonesia/general.json
+│   ├── singapore/general.json
+│   ├── malaysia/general.json
+│   └── germany/general.json
+└── id/
+    ├── indonesia/general.json
+    ├── indonesia/boardgames.json
+    ├── english-general/general.json
+    ├── singapore/general.json
+    ├── malaysia/general.json
+    └── germany/general.json
+```
+
+The path is always `src/data/<language>/<context>/<niche>.json`. The file name should match the niche slug.
+
+### Pack format
+
+```json
+{
+  "language": "en",
+  "context": "singapore",
+  "niche": "general",
+  "cards": [
+    {
+      "easy": "Singapore hawker dishes everyone orders",
+      "hard": "Singapore dishes visitors always mispronounce"
+    }
+  ]
+}
+```
+
+- `cards` is an array of easy/hard pairs. The easy prompt is the yellow front; the hard prompt is the pink back.
+- Aim for 10–20 cards per pack.
+- The loader also accepts the older format with separate `"easy"` and `"hard"` string arrays.
+- To add a niche, create a file with a new slug (for example `src/data/id/indonesia/pop-culture.json`) and set `"niche": "pop-culture"`. It appears in the Niche selector automatically.
+- Context and niche display labels live in `src/data/contexts.json`.
+
+### Question maker at `/maker/`
+
+The maker is a static page — it never writes to the repo. It validates a pack, previews every card, and lets you download the final JSON so you can commit it.
+
+1. Open **`/maker/`** (also linked from **Settings → Question maker & import guide**).
+2. Download the template or copy the AI prompt.
+3. Ask your AI to generate the pack JSON. The prompt already describes the format, context, niche, and quality rules.
+4. Load the JSON into the maker. It checks the structure, empty sides, duplicates, long prompts, and shows a yellow/pink preview.
+5. Download the pack, then place it at `src/data/<language>/<context>/<niche>.json`.
+6. Commit and deploy. The new context/niche content is available immediately after the build.
 
 ---
 

@@ -1,0 +1,47 @@
+{
+  "language": "id",
+  "context": "indonesia",
+  "niche": "boardgames",
+  "cards": [
+    {
+      "easy": "Board game yang semua orang pernah main",
+      "hard": "Board game yang orang pura-pura paham"
+    },
+    {
+      "easy": "Party game yang selalu ramai",
+      "hard": "Party game yang bikin teman musuhan"
+    },
+    {
+      "easy": "Hal yang sering diucapkan saat main board game",
+      "hard": "Kebiasaan buruk pemain board game"
+    },
+    {
+      "easy": "Board game yang cocok untuk pasangan",
+      "hard": "Board game yang jangan dimainkan pasangan"
+    },
+    {
+      "easy": "Alasan board game jadi kelamaan",
+      "hard": "Alasan malam board game gagal"
+    },
+    {
+      "easy": "Komponen board game yang sering hilang",
+      "hard": "Komponen board game yang tidak berguna"
+    },
+    {
+      "easy": "Board game yang dibeli tapi tidak pernah dimainkan",
+      "hard": "Board game yang aturannya terlalu banyak"
+    },
+    {
+      "easy": "Hal yang terjadi saat dijelaskan aturan board game",
+      "hard": "Tanda seseorang curang saat main board game"
+    },
+    {
+      "easy": "Board game yang lebih enak sambil ngemil",
+      "hard": "Board game yang bikin orang marah"
+    },
+    {
+      "easy": "Alasan berhenti main board game",
+      "hard": "Mekanik board game yang membingungkan pemula"
+    }
+  ]
+}

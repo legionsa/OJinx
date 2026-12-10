@@ -1,0 +1,13 @@
+{
+  "contexts": [
+    { "id": "indonesia", "label": { "id": "Indonesia", "en": "Indonesia" } },
+    { "id": "english-general", "label": { "id": "Umum (Inggris)", "en": "English General" } },
+    { "id": "singapore", "label": { "id": "Singapura", "en": "Singapore" } },
+    { "id": "malaysia", "label": { "id": "Malaysia", "en": "Malaysia" } },
+    { "id": "germany", "label": { "id": "Jerman", "en": "Germany" } }
+  ],
+  "niches": [
+    { "id": "general", "label": { "id": "Umum", "en": "General" } },
+    { "id": "boardgames", "label": { "id": "Board Game", "en": "Board Games" } }
+  ]
+}

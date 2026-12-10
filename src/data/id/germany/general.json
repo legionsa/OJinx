@@ -1,0 +1,47 @@
+{
+  "language": "id",
+  "context": "germany",
+  "niche": "general",
+  "cards": [
+    {
+      "easy": "Makanan Jerman yang semua orang tahu",
+      "hard": "Makanan Jerman yang bikin orang Indonesia kaget"
+    },
+    {
+      "easy": "Hal yang kamu lihat di stasiun Jerman",
+      "hard": "Aturan tak tertulis di transportasi Jerman"
+    },
+    {
+      "easy": "Kata Jerman yang pertama dipelajari",
+      "hard": "Kata majemuk Jerman yang membingungkan"
+    },
+    {
+      "easy": "Tempat wisata di Jerman",
+      "hard": "Kebiasaan orang Jerman yang bikin kaget"
+    },
+    {
+      "easy": "Camilan Jerman yang dicari orang",
+      "hard": "Makanan Jerman yang butuh terbiasa"
+    },
+    {
+      "easy": "Festival di Jerman yang ramai",
+      "hard": "Tradisi Jerman yang sering disalahpahami"
+    },
+    {
+      "easy": "Barang yang ada di apartemen Jerman",
+      "hard": "Aturan di Jerman yang sering dilanggar"
+    },
+    {
+      "easy": "Minuman populer di Jerman",
+      "hard": "Barang di Jerman yang wajib punya"
+    },
+    {
+      "easy": "Tempat di Jerman yang dikunjungi turis",
+      "hard": "Tempat di Jerman yang lebih disukai warga lokal"
+    },
+    {
+      "easy": "Hal yang dilakukan orang Jerman saat musim dingin",
+      "hard": "Kebiasaan Jerman yang bikin bingung orang luar"
+    }
+  ]
+}

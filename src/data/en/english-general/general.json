@@ -1,4 +1,7 @@
-export const topics = {
+{
+  "language": "en",
+  "context": "english-general",
+  "niche": "general",
   "easy": [
     "Things you put on toast",
     "Types of pizza toppings",
@@ -1126,4 +1129,4 @@ export const topics = {
     "Things people find sexy",
     "Things people expect from a partner"
   ]
-};
+}

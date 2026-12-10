@@ -1,0 +1,47 @@
+{
+  "language": "id",
+  "context": "malaysia",
+  "niche": "general",
+  "cards": [
+    {
+      "easy": "Makanan Malaysia yang semua orang suka",
+      "hard": "Makanan Malaysia yang orang Indonesia anggap aneh"
+    },
+    {
+      "easy": "Hal yang kamu lihat di mamak",
+      "hard": "Aturan tak tertulis di mamak"
+    },
+    {
+      "easy": "Jajanan Malaysia dari masa kecil",
+      "hard": "Makanan Malaysia yang rasanya mengejutkan"
+    },
+    {
+      "easy": "Tempat wisata di Malaysia",
+      "hard": "Tempat di Malaysia yang lebih disukai warga lokal"
+    },
+    {
+      "easy": "Kata Malaysia yang sering ditiru",
+      "hard": "Istilah Malaysia yang bikin bingung"
+    },
+    {
+      "easy": "Hal yang dilakukan orang Malaysia saat macet",
+      "hard": "Kebiasaan berkendara di Malaysia yang bikin kaget"
+    },
+    {
+      "easy": "Minuman populer di Malaysia",
+      "hard": "Makanan Malaysia yang diam-diam manis"
+    },
+    {
+      "easy": "Festival di Malaysia yang ramai",
+      "hard": "Tradisi Malaysia yang sering disalahpahami"
+    },
+    {
+      "easy": "Barang yang dijual di pasar malam Malaysia",
+      "hard": "Etika di Malaysia yang perlu diketahui"
+    },
+    {
+      "easy": "Pulau di Malaysia yang ingin dikunjungi",
+      "hard": "Mitos Malaysia yang masih dipercaya"
+    }
+  ]
+}

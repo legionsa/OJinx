@@ -1,9 +1,61 @@
 import './style.css';
-import { topics as topicsEN } from './topics-en.js';
-import { topics as topicsID } from './topics-id.js';
+import contextMeta from './data/contexts.json';
+
+/* ── QUESTION PACKS (plain JSON, no database) ─────── */
+const rawPacks = import.meta.glob('./data/**/*.json', { eager: true, import: 'default' });
+
+function cleanList(list) {
+  if (!Array.isArray(list)) return [];
+  return [...new Set(
+    list
+      .map((value) => (typeof value === 'string' ? value.trim() : ''))
+      .filter(Boolean),
+  )];
+}
+
+function normalizePack(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const { language, context, niche } = raw;
+  if (!language || !context || !niche) return null;
+
+  let easy = [];
+  let hard = [];
+
+  if (Array.isArray(raw.cards)) {
+    easy = cleanList(raw.cards.map((card) => card && card.easy));
+    hard = cleanList(raw.cards.map((card) => card && card.hard));
+  } else {
+    easy = cleanList(raw.easy);
+    hard = cleanList(raw.hard);
+  }
+
+  if (!easy.length || !hard.length) return null;
+  return { language, context, niche, easy, hard };
+}
+
+const seenPackKeys = new Set();
+
+const PACKS = Object.entries(rawPacks)
+  .filter(([path]) => !path.endsWith('/contexts.json'))
+  .map(([, raw]) => normalizePack(raw))
+  .filter((pack) => {
+    if (!pack) return false;
+    const key = `${pack.language}/${pack.context}/${pack.niche}`;
+    if (seenPackKeys.has(key)) {
+      console.warn(`OJinx: duplicate pack "${key}" found; keeping the first one.`);
+      return false;
+    }
+    seenPackKeys.add(key);
+    return true;
+  });
+
+const CONTEXT_META = new Map(contextMeta.contexts.map((item) => [item.id, item]));
+const NICHE_META = new Map(contextMeta.niches.map((item) => [item.id, item]));
 
 /* ── STATE ───────────────────────────────────────── */
-let lang       = localStorage.getItem('ojinx-lang') || 'en';
+let lang       = localStorage.getItem('ojinx-lang') || 'id';
+let context    = localStorage.getItem('ojinx-context') || 'indonesia';
+let niche      = localStorage.getItem('ojinx-niche') || 'general';
 let usedEasy   = [];
 let usedHard   = [];
 let history    = [];
@@ -41,6 +93,9 @@ const UI = {
     settingsClose:  'Close settings',
     cardColorsNote: 'Yellow front = easy question · Swipe up for the pink hard question',
     langLabel:      'Language',
+    contextLabel:   'Question context',
+    nicheLabel:     'Niche',
+    makerLink:      'Question maker & import guide',
     gesturesTitle:  'Gestures',
     hardBadge:      '🌶 Hard',
     easyBadge:      '⭐ Easy',
@@ -93,6 +148,9 @@ const UI = {
     settingsClose:  'Tutup pengaturan',
     cardColorsNote: 'Depan kuning = pertanyaan mudah · Geser ke atas untuk pertanyaan pink yang lebih susah',
     langLabel:      'Bahasa',
+    contextLabel:   'Konteks pertanyaan',
+    nicheLabel:     'Niche',
+    makerLink:      'Pembuat soal & panduan impor',
     gesturesTitle:  'Cara main',
     hardBadge:      '🌶 Susah',
     easyBadge:      '⭐ Mudah',
@@ -141,8 +199,59 @@ const UI = {
 };
 
 /* ── HELPERS ─────────────────────────────────────── */
+function packsFor(language = lang) {
+  return PACKS.filter((pack) => pack.language === language);
+}
+
+function contextsFor(language = lang) {
+  const present = new Set(packsFor(language).map((pack) => pack.context));
+  return contextMeta.contexts.map((item) => item.id).filter((id) => present.has(id));
+}
+
+function nichesFor(language = lang, ctx = context) {
+  const present = new Set(
+    PACKS
+      .filter((pack) => pack.language === language && pack.context === ctx)
+      .map((pack) => pack.niche),
+  );
+  const ordered = contextMeta.niches.map((item) => item.id).filter((id) => present.has(id));
+  present.forEach((id) => {
+    if (!ordered.includes(id)) ordered.push(id);
+  });
+  return ordered;
+}
+
+function labelFor(metaMap, id) {
+  const item = metaMap.get(id);
+  return item?.label?.[lang] || item?.label?.en || id;
+}
+
+function ensureSelection() {
+  const languages = [...new Set(PACKS.map((pack) => pack.language))];
+  if (!languages.length) return;
+
+  if (!languages.includes(lang)) lang = languages.includes('id') ? 'id' : languages[0];
+
+  const contexts = contextsFor(lang);
+  if (!contexts.length) return;
+  if (!contexts.includes(context)) {
+    context = contexts.includes('indonesia') ? 'indonesia' : contexts[0];
+  }
+
+  const niches = nichesFor(lang, context);
+  if (!niches.length) return;
+  if (!niches.includes(niche)) niche = niches.includes('general') ? 'general' : niches[0];
+}
+
+function currentPack() {
+  return PACKS.find((pack) => pack.language === lang && pack.context === context && pack.niche === niche)
+    || PACKS.find((pack) => pack.language === lang && pack.context === context)
+    || PACKS[0];
+}
+
 function currentTopics() {
-  return lang === 'en' ? topicsEN : topicsID;
+  const pack = currentPack();
+  return pack ? { easy: pack.easy, hard: pack.hard } : { easy: [], hard: [] };
 }
 
 function pickFrom(arr, used) {
@@ -157,6 +266,35 @@ function pickFrom(arr, used) {
 }
 
 /* ── RENDER UI TEXT ──────────────────────────────── */
+function fillSelect(select, ids, selected, labelFn) {
+  select.replaceChildren(...ids.map((id) => {
+    const option = document.createElement('option');
+    option.value = id;
+    option.textContent = labelFn(id);
+    return option;
+  }));
+  select.value = selected;
+  select.disabled = ids.length <= 1;
+}
+
+function populateContextSelect() {
+  fillSelect(
+    $('context-select'),
+    contextsFor(lang),
+    context,
+    (id) => labelFor(CONTEXT_META, id),
+  );
+}
+
+function populateNicheSelect() {
+  fillSelect(
+    $('niche-select'),
+    nichesFor(lang, context),
+    niche,
+    (id) => labelFor(NICHE_META, id),
+  );
+}
+
 function applyUIStrings() {
   const t = UI[lang];
   document.documentElement.lang = lang;
@@ -192,6 +330,13 @@ function applyUIStrings() {
 
   // Stage hint
   $('stage-hint').textContent = isFlipped ? t.stageHintBack : t.stageHint;
+
+  // Context + niche
+  $('context-label').textContent = t.contextLabel;
+  $('niche-label').textContent = t.nicheLabel;
+  $('maker-link-label').textContent = t.makerLink;
+  populateContextSelect();
+  populateNicheSelect();
 
   // Language toggle
   [['en', 'btn-lang-en'], ['id', 'btn-lang-id']].forEach(([code, id]) => {
@@ -315,14 +460,40 @@ function showFront() {
 }
 
 /* ── LANGUAGE ────────────────────────────────────── */
-function setLang(nextLang) {
-  lang = nextLang;
-  localStorage.setItem('ojinx-lang', nextLang);
+function resetPool() {
   usedEasy = [];
   usedHard = [];
   history = [];
   historyIndex = -1;
   cardSeq = 0;
+}
+
+function setLang(nextLang) {
+  if (nextLang === lang) return;
+  lang = nextLang;
+  localStorage.setItem('ojinx-lang', lang);
+  ensureSelection();
+  resetPool();
+  applyUIStrings();
+  drawNew('random');
+}
+
+function setContext(nextContext) {
+  if (nextContext === context) return;
+  context = nextContext;
+  localStorage.setItem('ojinx-context', context);
+  ensureSelection();
+  resetPool();
+  applyUIStrings();
+  drawNew('random');
+}
+
+function setNiche(nextNiche) {
+  if (nextNiche === niche) return;
+  niche = nextNiche;
+  localStorage.setItem('ojinx-niche', niche);
+  ensureSelection();
+  resetPool();
   applyUIStrings();
   drawNew('random');
 }
@@ -753,6 +924,8 @@ $('btn-close-settings').addEventListener('click', closeSettings);
 $('sheet-backdrop').addEventListener('click', closeSettings);
 $('btn-lang-en').addEventListener('click', () => setLang('en'));
 $('btn-lang-id').addEventListener('click', () => setLang('id'));
+$('context-select').addEventListener('change', (event) => setContext(event.target.value));
+$('niche-select').addEventListener('change', (event) => setNiche(event.target.value));
 $('btn-shake-toggle').addEventListener('click', toggleShake);
 $('btn-open-tutorial').addEventListener('click', openTutorial);
 $('btn-close-tutorial').addEventListener('click', closeTutorial);
@@ -761,6 +934,7 @@ $('btn-tutorial-back').addEventListener('click', prevTutorial);
 $('btn-tutorial-next').addEventListener('click', nextTutorial);
 
 /* ── INIT ────────────────────────────────────────── */
+ensureSelection();
 syncHeaderHeight();
 initShake();
 applyUIStrings();

@@ -167,9 +167,19 @@
       <div class="setting-block">
         <p class="setting-label" id="lang-label">Language</p>
         <nav class="segmented" aria-labelledby="lang-label" id="lang-nav">
-          <button class="seg-btn lang-btn active" id="btn-lang-en" type="button" lang="en" aria-pressed="true">EN</button>
-          <button class="seg-btn lang-btn"        id="btn-lang-id" type="button" lang="id" aria-pressed="false">ID</button>
+          <button class="seg-btn lang-btn"        id="btn-lang-en" type="button" lang="en" aria-pressed="false">EN</button>
+          <button class="seg-btn lang-btn active" id="btn-lang-id" type="button" lang="id" aria-pressed="true">ID</button>
         </nav>
+      </div>
+
+      <div class="setting-block">
+        <p class="setting-label" id="context-label">Question context</p>
+        <select class="select-input" id="context-select" aria-labelledby="context-label"></select>
+      </div>
+
+      <div class="setting-block">
+        <p class="setting-label" id="niche-label">Niche</p>
+        <select class="select-input" id="niche-select" aria-labelledby="niche-label"></select>
       </div>
 
       <div class="setting-block">
@@ -196,6 +206,13 @@
           Enable shake for random topics
         </button>
         <p class="setting-note" id="shake-note"></p>
+      </div>
+
+      <div class="setting-block">
+        <a class="maker-link" id="maker-link" href="/maker/" target="_blank" rel="noopener">
+          <span aria-hidden="true">＋</span>
+          <span id="maker-link-label">Question maker &amp; import guide</span>
+        </a>
       </div>
 
     </div>
