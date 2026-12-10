@@ -4,7 +4,6 @@ import { topics as topicsID } from './topics-id.js';
 
 /* ── STATE ───────────────────────────────────────── */
 let lang       = localStorage.getItem('ojinx-lang') || 'en';
-let colorMode  = localStorage.getItem('ojinx-color') || 'random';
 let usedEasy   = [];
 let usedHard   = [];
 let history    = [];
@@ -38,22 +37,17 @@ const UI = {
     genBtn:         'New Topic Card',
     settingsTitle:  'Settings',
     settingsClose:  'Close settings',
-    diffLabel:      'Difficulty',
-    diffNote:       'Pink = harder · Yellow = easier',
+    cardColorsNote: 'Yellow front = easy question · Swipe up for the pink hard question',
     langLabel:      'Language',
     gesturesTitle:  'Gestures',
-    pink:           'Hard',
-    yellow:         'Easy',
-    random:         'Mix',
     hardBadge:      '🌶 Hard',
     easyBadge:      '⭐ Easy',
-    backKicker:     'How to play',
-    backHint:       'Match the group to score. Match exactly one other player for a JinxO bonus.',
-    stageHint:      'Swipe right for a new card · left for the previous one · up to flip',
+    stageHint:      'Swipe right for a new card · left for the previous one · up for the harder question',
+    stageHintBack:  'Swipe down for the easy yellow question · right for a new card',
     gestureNext:    'Swipe right — new topic',
     gesturePrev:    'Swipe left — previous topic',
-    gestureFlip:    'Swipe up — see the back of the card',
-    gestureUnflip:  'Swipe down — return to the front',
+    gestureFlip:    'Swipe up — harder pink question',
+    gestureUnflip:  'Swipe down — back to the easy yellow question',
     gestureShake:   'Shake your phone — random topic',
     shakeEnable:    'Enable shake for random topics',
     shakeOn:        'Shake for random: On',
@@ -72,13 +66,13 @@ const UI = {
     tutorialNext:   'Next',
     tutorialDone:   'Got it',
     tutorialDemoTopic: 'Best pizza toppings',
-    tutorialDemoHint:  'Match answers with the group to score.',
+    tutorialDemoHardTopic: 'Weird pizza toppings people actually order',
     tutorialSteps: [
-      { dir: 'right', arrow: '→', title: 'Swipe right', text: 'Swipe right to draw a new topic card.' },
+      { dir: 'right', arrow: '→', title: 'Swipe right', text: 'Swipe right to draw a new card: yellow easy on the front.' },
       { dir: 'left',  arrow: '←', title: 'Swipe left',  text: 'Swipe left to go back to the previous card.' },
-      { dir: 'up',    arrow: '↑', title: 'Swipe up',    text: 'Swipe up to see the back of the card.' },
-      { dir: 'down',  arrow: '↓', title: 'Swipe down',  text: 'Swipe down to return to the front.' },
-      { dir: 'shake', arrow: '⇄', title: 'Shake',       text: 'Shake your phone for a random topic. Turn it on in Settings.' },
+      { dir: 'up',    arrow: '↑', title: 'Swipe up',    text: 'Swipe up to reveal the pink, harder question on the back.' },
+      { dir: 'down',  arrow: '↓', title: 'Swipe down',  text: 'Swipe down to return to the yellow easy question.' },
+      { dir: 'shake', arrow: '⇄', title: 'Shake',       text: 'Shake your phone for a random card. Turn it on in Settings.' },
     ],
     jinxoKicker:    'The game behind OJinx',
     jinxoSub:       'Time to Sync or Sink',
@@ -95,22 +89,17 @@ const UI = {
     genBtn:         'Kartu Topik Baru',
     settingsTitle:  'Pengaturan',
     settingsClose:  'Tutup pengaturan',
-    diffLabel:      'Tingkat',
-    diffNote:       'Pink = lebih susah · Kuning = lebih mudah',
+    cardColorsNote: 'Depan kuning = pertanyaan mudah · Geser ke atas untuk pertanyaan pink yang lebih susah',
     langLabel:      'Bahasa',
     gesturesTitle:  'Cara main',
-    pink:           'Susah',
-    yellow:         'Mudah',
-    random:         'Acak',
     hardBadge:      '🌶 Susah',
     easyBadge:      '⭐ Mudah',
-    backKicker:     'Cara main',
-    backHint:       'Cocokkan jawaban dengan grup untuk dapat poin. Cocok dengan tepat satu pemain lain untuk bonus JinxO.',
-    stageHint:      'Geser kanan untuk kartu baru · kiri untuk sebelumnya · atas untuk membalik',
+    stageHint:      'Geser kanan untuk kartu baru · kiri untuk sebelumnya · atas untuk pertanyaan lebih susah',
+    stageHintBack:  'Geser ke bawah untuk pertanyaan kuning yang mudah · kanan untuk kartu baru',
     gestureNext:    'Geser ke kanan — topik baru',
     gesturePrev:    'Geser ke kiri — topik sebelumnya',
-    gestureFlip:    'Geser ke atas — lihat balik kartu',
-    gestureUnflip:  'Geser ke bawah — kembali ke depan',
+    gestureFlip:    'Geser ke atas — pertanyaan pink lebih susah',
+    gestureUnflip:  'Geser ke bawah — kembali ke pertanyaan kuning yang mudah',
     gestureShake:   'Goyangkan HP — topik acak',
     shakeEnable:    'Aktifkan goyang untuk topik acak',
     shakeOn:        'Goyang untuk acak: Aktif',
@@ -129,13 +118,13 @@ const UI = {
     tutorialNext:   'Lanjut',
     tutorialDone:   'Mengerti',
     tutorialDemoTopic: 'Topping pizza favorit',
-    tutorialDemoHint:  'Cocokkan jawaban dengan grup untuk dapat poin.',
+    tutorialDemoHardTopic: 'Topping pizza aneh yang benar-benar dipesan orang',
     tutorialSteps: [
-      { dir: 'right', arrow: '→', title: 'Geser kanan', text: 'Geser ke kanan untuk menarik kartu topik baru.' },
+      { dir: 'right', arrow: '→', title: 'Geser kanan', text: 'Geser ke kanan untuk kartu baru: kuning mudah di depan.' },
       { dir: 'left',  arrow: '←', title: 'Geser kiri',  text: 'Geser ke kiri untuk kembali ke kartu sebelumnya.' },
-      { dir: 'up',    arrow: '↑', title: 'Geser atas',  text: 'Geser ke atas untuk melihat balik kartu.' },
-      { dir: 'down',  arrow: '↓', title: 'Geser bawah', text: 'Geser ke bawah untuk kembali ke depan.' },
-      { dir: 'shake', arrow: '⇄', title: 'Goyangkan',   text: 'Goyangkan HP untuk topik acak. Aktifkan dulu di Pengaturan.' },
+      { dir: 'up',    arrow: '↑', title: 'Geser atas',  text: 'Geser ke atas untuk membuka pertanyaan pink yang lebih susah di balik kartu.' },
+      { dir: 'down',  arrow: '↓', title: 'Geser bawah', text: 'Geser ke bawah untuk kembali ke pertanyaan kuning yang mudah.' },
+      { dir: 'shake', arrow: '⇄', title: 'Goyangkan',   text: 'Goyangkan HP untuk kartu acak. Aktifkan dulu di Pengaturan.' },
     ],
     jinxoKicker:    'Game di balik OJinx',
     jinxoSub:       'Time to Sync or Sink',
@@ -152,11 +141,6 @@ const UI = {
 /* ── HELPERS ─────────────────────────────────────── */
 function currentTopics() {
   return lang === 'en' ? topicsEN : topicsID;
-}
-
-function resolveColor() {
-  if (colorMode === 'random') return Math.random() < 0.5 ? 'pink' : 'yellow';
-  return colorMode;
 }
 
 function pickFrom(arr, used) {
@@ -183,11 +167,7 @@ function applyUIStrings() {
   // Settings sheet
   $('settings-title').textContent = t.settingsTitle;
   $('btn-close-settings').setAttribute('aria-label', t.settingsClose);
-  $('diff-label').textContent = t.diffLabel;
-  $('diff-note').textContent = t.diffNote;
-  $('btn-pink').textContent = t.pink;
-  $('btn-yellow').textContent = t.yellow;
-  $('btn-random').textContent = t.random;
+  $('card-colors-note').textContent = t.cardColorsNote;
   $('lang-label').textContent = t.langLabel;
   $('gestures-label').textContent = t.gesturesTitle;
   $('gesture-next').textContent = t.gestureNext;
@@ -204,21 +184,12 @@ function applyUIStrings() {
   $('btn-tutorial-back').textContent = t.tutorialBack;
   $('btn-tutorial-next').textContent = t.tutorialNext;
   $('demo-topic').textContent = t.tutorialDemoTopic;
-  $('demo-back-hint').textContent = t.tutorialDemoHint;
-  $('demo-back-kicker').textContent = t.backKicker;
-  $('demo-badge').textContent = t.hardBadge;
+  $('demo-back-topic').textContent = t.tutorialDemoHardTopic;
+  $('demo-badge').textContent = t.easyBadge;
   $('demo-back-badge').textContent = t.hardBadge;
 
-  // Card back
-  $('back-kicker').textContent = t.backKicker;
-  $('back-hint').textContent = t.backHint;
-  $('back-gestures').setAttribute('aria-label', t.gesturesTitle);
-  $('back-gestures').innerHTML = [
-    t.gestureNext, t.gesturePrev, t.gestureFlip, t.gestureShake,
-  ].map((line) => `<li>${line}</li>`).join('');
-
   // Stage hint
-  $('stage-hint').textContent = t.stageHint;
+  $('stage-hint').textContent = isFlipped ? t.stageHintBack : t.stageHint;
 
   // Language toggle
   [['en', 'btn-lang-en'], ['id', 'btn-lang-id']].forEach(([code, id]) => {
@@ -227,7 +198,6 @@ function applyUIStrings() {
     btn.setAttribute('aria-pressed', String(lang === code));
   });
 
-  updateDiffButtons();
   updateShakeButton();
 
   // JinxO info section
@@ -250,15 +220,13 @@ function applyUIStrings() {
 
 /* ── CARD RENDERING ──────────────────────────────── */
 function drawNew(anim = 'next') {
-  const color = resolveColor();
   const topics = currentTopics();
-  const text = color === 'pink'
-    ? pickFrom(topics.hard, usedHard)
-    : pickFrom(topics.easy, usedEasy);
+  const easy = pickFrom(topics.easy, usedEasy);
+  const hard = pickFrom(topics.hard, usedHard);
 
   cardSeq++;
   history = history.slice(0, historyIndex + 1);
-  history.push({ text, color, num: cardSeq });
+  history.push({ easy, hard, num: cardSeq });
   historyIndex = history.length - 1;
 
   renderCard(anim);
@@ -276,23 +244,16 @@ function renderCard(anim) {
 
   setFlipped(false, false);
 
-  const front = $('topic-card');
-  const back = $('card-back');
-  [front, back].forEach((el) => {
-    el.classList.remove('pink', 'yellow');
-    el.classList.add(card.color);
-  });
-
   const t = UI[lang];
-  const badge = card.color === 'pink' ? t.hardBadge : t.easyBadge;
 
-  $('card-topic-text').textContent = card.text;
-  $('card-badge').textContent = badge;
-  $('card-back-badge').textContent = badge;
+  $('card-topic-text').textContent = card.easy;
+  $('card-back-topic-text').textContent = card.hard;
+  $('card-badge').textContent = t.easyBadge;
+  $('card-back-badge').textContent = t.hardBadge;
   $('card-num').textContent = `#${card.num}`;
   $('card-back-num').textContent = `#${card.num}`;
-  $('live-region').textContent = `${t.announceNew} ${card.text}`;
-  $('card-zone').setAttribute('aria-label', `${t.ariaCard}: ${card.text}`);
+  $('live-region').textContent = `${t.announceNew} ${card.easy}`;
+  $('card-zone').setAttribute('aria-label', `${t.ariaCard}: ${card.easy}. ${t.gestureFlip}`);
 
   animateCard(anim);
 }
@@ -315,6 +276,7 @@ function setFlipped(state, animate = true) {
   flipper.classList.toggle('flipped', state);
   $('topic-card').setAttribute('aria-hidden', state ? 'true' : 'false');
   $('card-back').setAttribute('aria-hidden', state ? 'false' : 'true');
+  $('stage-hint').textContent = state ? UI[lang].stageHintBack : UI[lang].stageHint;
 
   if (!animate) {
     void flipper.offsetWidth;
@@ -330,27 +292,7 @@ function showFront() {
   if (isFlipped) setFlipped(false);
 }
 
-/* ── DIFFICULTY + LANGUAGE ───────────────────────── */
-function updateDiffButtons() {
-  ['pink', 'yellow', 'random'].forEach((mode) => {
-    const btn = $(`btn-${mode}`);
-    if (!btn) return;
-    const active = mode === colorMode;
-    btn.classList.toggle('active', active);
-    btn.setAttribute('aria-pressed', String(active));
-  });
-}
-
-function setColorMode(mode) {
-  colorMode = mode;
-  localStorage.setItem('ojinx-color', mode);
-  updateDiffButtons();
-  history = [];
-  historyIndex = -1;
-  cardSeq = 0;
-  drawNew('random');
-}
-
+/* ── LANGUAGE ────────────────────────────────────── */
 function setLang(nextLang) {
   lang = nextLang;
   localStorage.setItem('ojinx-lang', nextLang);
@@ -772,9 +714,6 @@ $('btn-generate').addEventListener('click', () => drawNew('next'));
 $('btn-settings').addEventListener('click', openSettings);
 $('btn-close-settings').addEventListener('click', closeSettings);
 $('sheet-backdrop').addEventListener('click', closeSettings);
-$('btn-pink').addEventListener('click', () => setColorMode('pink'));
-$('btn-yellow').addEventListener('click', () => setColorMode('yellow'));
-$('btn-random').addEventListener('click', () => setColorMode('random'));
 $('btn-lang-en').addEventListener('click', () => setLang('en'));
 $('btn-lang-id').addEventListener('click', () => setLang('id'));
 $('btn-shake-toggle').addEventListener('click', toggleShake);

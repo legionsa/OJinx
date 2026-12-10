@@ -52,7 +52,7 @@
             <div class="card-flipper" id="card-flipper">
 
               <!-- FRONT -->
-              <article class="topic-card card-face card-front pink" id="topic-card">
+              <article class="topic-card card-face card-front yellow" id="topic-card">
                 <span class="stripe-blue top"    aria-hidden="true"></span>
                 <span class="stripe-blue bottom" aria-hidden="true"></span>
 
@@ -74,12 +74,10 @@
 
                 <span class="card-badge" id="card-back-badge" aria-hidden="true">🌶 Hard</span>
 
-                <div class="card-back-inner">
-                  <p class="back-kicker" id="back-kicker">How to play</p>
-                  <p class="back-hint" id="back-hint">
-                    Match the group to score — match exactly one player for a JinxO bonus.
-                  </p>
-                  <ul class="back-gestures" id="back-gestures" aria-label="Gestures"></ul>
+                <div class="card-topic-wrap">
+                  <div class="card-topic-inner">
+                    <p class="card-topic" id="card-back-topic-text">Loading…</p>
+                  </div>
                 </div>
 
                 <span class="card-num" aria-hidden="true" id="card-back-num">#1</span>
@@ -163,13 +161,7 @@
     <div class="sheet-body">
 
       <div class="setting-block">
-        <p class="setting-label" id="diff-label">Difficulty</p>
-        <div class="segmented" role="group" aria-labelledby="diff-label">
-          <button class="seg-btn" id="btn-pink"   type="button" aria-pressed="false">Hard</button>
-          <button class="seg-btn" id="btn-yellow" type="button" aria-pressed="false">Easy</button>
-          <button class="seg-btn" id="btn-random" type="button" aria-pressed="false">Mix</button>
-        </div>
-        <p class="setting-note" id="diff-note">Pink = harder · Yellow = easier</p>
+        <p class="card-colors-note" id="card-colors-note">Yellow = easy question · swipe up for the pink hard question</p>
       </div>
 
       <div class="setting-block">
@@ -228,10 +220,10 @@
         <div class="tutorial-scene" id="tutorial-scene">
           <div class="tutorial-flipper" id="tutorial-flipper">
 
-            <article class="topic-card demo-card pink" id="demo-front">
+            <article class="topic-card demo-card yellow" id="demo-front">
               <span class="stripe-blue top"    aria-hidden="true"></span>
               <span class="stripe-blue bottom" aria-hidden="true"></span>
-              <span class="card-badge" id="demo-badge" aria-hidden="true">🌶 Hard</span>
+              <span class="card-badge" id="demo-badge" aria-hidden="true">⭐ Easy</span>
               <div class="card-topic-wrap">
                 <div class="card-topic-inner">
                   <p class="card-topic" id="demo-topic">Best pizza toppings</p>
@@ -243,9 +235,10 @@
               <span class="stripe-blue top"    aria-hidden="true"></span>
               <span class="stripe-blue bottom" aria-hidden="true"></span>
               <span class="card-badge" id="demo-back-badge" aria-hidden="true">🌶 Hard</span>
-              <div class="demo-back-inner">
-                <p class="demo-back-kicker" id="demo-back-kicker">How to play</p>
-                <p class="demo-back-hint" id="demo-back-hint">Match answers with the group to score.</p>
+              <div class="card-topic-wrap">
+                <div class="card-topic-inner">
+                  <p class="card-topic" id="demo-back-topic">Weird pizza toppings people actually order</p>
+                </div>
               </div>
             </article>
 

@@ -1,6 +1,6 @@
 # OJinx — Topic Card Generator
 
-A free, mobile-first companion web app for **JinxO**, the competitive word-association party game by **Tabletoys Games**. OJinx draws random topic cards on screen so you can play JinxO without the physical card deck — in English or Indonesian, with easy and hard difficulty levels.
+A free, mobile-first companion web app for **JinxO**, the competitive word-association party game by **Tabletoys Games**. OJinx draws random topic cards on screen so you can play JinxO without the physical card deck — in English or Indonesian. Every card has an easy yellow front and a harder pink back: swipe up to reveal it.
 
 **Live demo:** https://ojinx.vercel.app/
 
@@ -8,14 +8,14 @@ A free, mobile-first companion web app for **JinxO**, the competitive word-assoc
 
 ## What it does
 
-- Draws a random topic card from a pool of 900+ prompts per language.
-- Two difficulty levels: **Hard** (pink) and **Easy** (yellow), plus a mixed mode.
+- Draws a random card pair from a pool of 900+ prompts per language: one easy and one hard.
+- Every card is two-sided: **yellow front = easy**, **pink back = harder**.
 - Full English and Indonesian translations, switchable on the fly.
-- No repeated cards until the current deck is exhausted.
+- No repeated questions until the current deck is exhausted.
 - Mobile-first layout with the card centred on screen and a swipeable 3D flip.
-- Settings live in a bottom sheet: difficulty, language, gestures, and shake-to-random.
-- Interactive tutorial with an animated pink demo card that shows every gesture.
-- Swipe left to review the previous card, swipe right for a new one, swipe up/down to flip.
+- Settings live in a bottom sheet: language, tutorial, gestures, and shake-to-random.
+- Interactive tutorial with an animated yellow/pink demo card that shows every gesture.
+- Swipe left to review the previous card, swipe right for a new one, swipe up/down to flip between the two questions.
 - Shake your phone for a random card (with an iOS motion-permission prompt).
 - Keyboard support (`←` / `→` navigate, `↑` / `↓` flip, `Space` / `Enter` draw) and screen-reader announcements.
 
@@ -66,14 +66,15 @@ The repo includes `vercel.json`, so importing the project into Vercel is enough.
 
 ### Playing
 
-1. Open the app — the card sits in the middle of the screen.
-2. Tap the gear to open the **settings bottom sheet**.
-3. Choose **Hard** (pink), **Easy** (yellow), or **Mix**, then pick **EN** or **ID**.
-4. Close the sheet and play: swipe right for a new card, left for the previous one, up to flip.
-5. Shake your phone for a random card (enable it once in settings).
-6. Read the category aloud and play the round using your JinxO boards.
+1. Open the app — the card sits in the middle of the screen showing an **easy yellow** question.
+2. Tap the gear to open the **settings bottom sheet** and pick **EN** or **ID**.
+3. Swipe **up** to flip the card and reveal the **harder pink** question.
+4. Swipe **down** to go back to the yellow question.
+5. Swipe **right** for a new card, **left** for the previous one.
+6. Shake your phone for a random card (enable it once in settings).
+7. Read the category aloud and play the round using your JinxO boards.
 
-New to the app? Open **Settings → Play interactive tutorial**. It walks through each gesture with a pink demo card: you can swipe the card yourself or use **Back / Next**.
+New to the app? Open **Settings → Play interactive tutorial**. It walks through each gesture with a yellow easy front and pink hard back: you can swipe the card yourself or use **Back / Next**.
 
 ### Gestures & settings
 
@@ -81,18 +82,18 @@ New to the app? Open **Settings → Play interactive tutorial**. It walks throug
 | --- | --- |
 | Swipe **right** | New question |
 | Swipe **left** | Previous question |
-| Swipe **up** | Flip the card to see the back |
-| Swipe **down** | Flip back to the front |
+| Swipe **up** | Flip to the harder pink question |
+| Swipe **down** | Back to the easy yellow question |
 | **Shake** the phone | Random question |
 | `←` / `→` keys | Previous / new question |
 | `↑` / `↓` keys | Flip / unflip |
 | `Space` / `Enter` | New question |
 
-Swiping up or down only flips the card — the question stays the same. The settings sheet also shows this gesture list in the selected language.
+Swiping up or down flips the same card between its two questions — the pair stays the same until you swipe left/right or shake. The settings sheet also shows this gesture list in the selected language.
 
 ### Interactive tutorial
 
-The tutorial is launched from the settings bottom sheet and uses the same visual language as the game: a pink JinxO-style card with teal/blue stripes, a skewed topic strip, and the difficulty badge. Each step auto-plays the relevant animation (slide left/right, flip up/down, or shake), and the card is live: swiping the demo in the shown direction advances to the next step. Tapping the demo replays its animation. Progress dots and **Back / Next** buttons provide a non-gesture fallback, and the last step closes the tutorial.
+The tutorial is launched from the settings bottom sheet and uses the same visual language as the game: a yellow easy front and a pink hard back, with teal/blue stripes, a skewed topic strip, and the matching badge. Each step auto-plays the relevant animation (slide left/right, flip up/down, or shake), and the card is live: swiping the demo in the shown direction advances to the next step. Tapping the demo replays its animation. Progress dots and **Back / Next** buttons provide a non-gesture fallback, and the last step closes the tutorial.
 
 On iOS, shake requires permission: open settings and tap **Enable shake for random topics**. On Android the setting can be turned on directly (the page must be served over HTTPS, or `localhost` during development).
 
