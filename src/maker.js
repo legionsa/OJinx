@@ -5,8 +5,8 @@ import contexts from './data/contexts.json';
 const $ = (id) => document.getElementById(id);
 
 const LANGUAGES = [
-  { id: 'en', label: 'English' },
-  { id: 'id', label: 'Bahasa Indonesia' },
+  { id: 'en', label: { en: 'English', id: 'Inggris' } },
+  { id: 'id', label: { en: 'Bahasa Indonesia', id: 'Bahasa Indonesia' } },
 ];
 
 const SAMPLE_CARDS = {
@@ -22,7 +22,184 @@ const SAMPLE_CARDS = {
   ],
 };
 
+const I18N = {
+  en: {
+    pageTitle: 'OJinx – Question Pack Maker',
+    metaDescription: 'OJinx Question Pack Maker – build and validate plain JSON question packs for OJinx.',
+    skipLink: 'Skip to maker',
+    back: '← Back to OJinx',
+    tagline: 'Question Pack Maker · plain JSON, no database',
+    guideTitle: 'Add questions to OJinx',
+    steps: [
+      '<strong>Download the template</strong> or copy the AI prompt.',
+      '<strong>Generate cards with AI</strong> as JSON — each card is one easy + one hard prompt.',
+      '<strong>Load the JSON here</strong> to validate and preview every card.',
+      '<strong>Place the file</strong> at <code>src/data/&lt;language&gt;/&lt;context&gt;/&lt;niche&gt;.json</code> and commit.',
+    ],
+    note: 'Language, context, and niche are plain text. Packs are bundled at build time with Vite, so there is no SQL or database to run.',
+    templateBtn: 'Download template',
+    copyPromptBtn: 'Copy AI prompt',
+    promptSummary: 'Show the AI prompt',
+    loadLabel: 'Load JSON',
+    dropHint: 'or drop a .json file here',
+    downloadBtn: 'Download pack',
+    detailsTitle: 'Pack details',
+    detailsHint: 'Plain JSON metadata',
+    languageLabel: 'Language',
+    contextLabel: 'Context',
+    nicheLabel: 'Niche',
+    cardsLabel: 'Cards',
+    addCard: '+ Add card',
+    removeCard: (n) => `Remove card ${n}`,
+    easyLabel: 'Easy (yellow)',
+    hardLabel: 'Hard (pink)',
+    easyPlaceholder: 'e.g. Best pizza toppings',
+    hardPlaceholder: 'e.g. Pizza toppings nobody should order',
+    previewTitle: 'Preview',
+    previewHint: 'Yellow = easy front · Pink = hard back',
+    previewEmpty: 'Cards will appear here once you add them.',
+    formatTitle: 'JSON format',
+    formatNote: 'Older packs may use separate <code>"easy"</code> and <code>"hard"</code> string arrays. New packs should use <code>"cards"</code>. Both formats are accepted by the validator and by the app.',
+    footerText: 'OJinx Maker · Plain JSON packs · ',
+    footerLink: 'Back to the game',
+    langLabel: 'Maker language',
+    copied: 'Copied!',
+    pathPrefix: 'Save to:',
+    statusValid: (count) => `Valid pack: ${count} cards · ${count * 2} questions. Ready to download.`,
+    statusWarnings: (count, first) => `Valid with ${count} warning${count === 1 ? '' : 's'}: ${first}`,
+    statusLoaded: (name) => `Loaded ${name}. `,
+    statusLoadError: (message) => `Could not load JSON: ${message}`,
+    errors: {
+      language: 'Language must be "en" or "id".',
+      context: 'Choose a supported context.',
+      niche: 'Niche must be lowercase letters, numbers, and hyphens (e.g. general, boardgames).',
+      noCards: 'Add at least one card.',
+      easyMissing: (n) => `Card ${n}: add an easy prompt.`,
+      hardMissing: (n) => `Card ${n}: add a hard prompt.`,
+      duplicateEasy: (n) => `Card ${n}: duplicate easy prompt.`,
+      duplicateHard: (n) => `Card ${n}: duplicate hard prompt.`,
+      longEasy: (n) => `Card ${n}: easy prompt is quite long.`,
+      longHard: (n) => `Card ${n}: hard prompt is quite long.`,
+      fewCards: 'Add at least 5 cards for a useful pack.',
+      rootObject: 'JSON root must be an object.',
+      noArrays: 'Pack needs a "cards" array or "easy"/"hard" arrays.',
+      noCardsFound: 'No cards found in this file.',
+    },
+    prompt: (pack, languageName, contextName) => `You are writing topic cards for OJinx, a party game where players secretly write 3 answers and score points for matching the group.
+
+Return ONLY valid JSON (no markdown fences, no commentary) in exactly this shape:
+{
+  "language": "${pack.language}",
+  "context": "${pack.context}",
+  "niche": "${pack.niche}",
+  "cards": [
+    { "easy": "an easy, broad prompt", "hard": "a harder, more niche prompt" }
+  ]
+}
+
+Write 15 cards in ${languageName} for the "${contextName}" context and the "${pack.niche}" niche.
+
+Rules:
+- Each card needs one easy prompt (yellow front) and one related harder prompt (pink back).
+- Keep prompts short: ideally under 12 words.
+- Be playful, specific, and safe for ages 10+.
+- No duplicates, no numbering, no answers, no explanations.
+- Output JSON only.`,
+  },
+  id: {
+    pageTitle: 'OJinx – Pembuat Paket Soal',
+    metaDescription: 'Pembuat Paket Soal OJinx – buat dan validasi paket soal JSON untuk OJinx.',
+    skipLink: 'Lompat ke pembuat soal',
+    back: '← Kembali ke OJinx',
+    tagline: 'Pembuat Paket Soal · JSON murni, tanpa database',
+    guideTitle: 'Menambahkan soal ke OJinx',
+    steps: [
+      '<strong>Unduh template</strong> atau salin prompt AI.',
+      '<strong>Buat kartu dengan AI</strong> dalam format JSON — setiap kartu berisi satu soal mudah + satu soal susah.',
+      '<strong>Muat JSON di sini</strong> untuk memvalidasi dan melihat pratinjau setiap kartu.',
+      '<strong>Letakkan file</strong> di <code>src/data/&lt;bahasa&gt;/&lt;konteks&gt;/&lt;niche&gt;.json</code> lalu commit.',
+    ],
+    note: 'Bahasa, konteks, dan niche adalah teks biasa. Paket digabungkan saat build dengan Vite, jadi tidak perlu SQL atau database.',
+    templateBtn: 'Unduh template',
+    copyPromptBtn: 'Salin prompt AI',
+    promptSummary: 'Lihat prompt AI',
+    loadLabel: 'Muat JSON',
+    dropHint: 'atau tarik file .json ke sini',
+    downloadBtn: 'Unduh paket',
+    detailsTitle: 'Detail paket',
+    detailsHint: 'Metadata JSON murni',
+    languageLabel: 'Bahasa',
+    contextLabel: 'Konteks',
+    nicheLabel: 'Niche',
+    cardsLabel: 'Kartu',
+    addCard: '+ Tambah kartu',
+    removeCard: (n) => `Hapus kartu ${n}`,
+    easyLabel: 'Mudah (kuning)',
+    hardLabel: 'Susah (pink)',
+    easyPlaceholder: 'mis. Topping pizza favorit',
+    hardPlaceholder: 'mis. Topping pizza yang tidak boleh dipesan',
+    previewTitle: 'Pratinjau',
+    previewHint: 'Kuning = depan mudah · Pink = balik susah',
+    previewEmpty: 'Kartu akan muncul di sini setelah kamu menambahkannya.',
+    formatTitle: 'Format JSON',
+    formatNote: 'Paket lama boleh memakai array string <code>"easy"</code> dan <code>"hard"</code> terpisah. Paket baru sebaiknya memakai <code>"cards"</code>. Kedua format diterima validator dan aplikasi.',
+    footerText: 'OJinx Maker · Paket JSON murni · ',
+    footerLink: 'Kembali ke game',
+    langLabel: 'Bahasa pembuat',
+    copied: 'Tersalin!',
+    pathPrefix: 'Simpan ke:',
+    statusValid: (count) => `Paket valid: ${count} kartu · ${count * 2} soal. Siap diunduh.`,
+    statusWarnings: (count, first) => `Valid dengan ${count} peringatan: ${first}`,
+    statusLoaded: (name) => `${name} dimuat. `,
+    statusLoadError: (message) => `Gagal memuat JSON: ${message}`,
+    errors: {
+      language: 'Bahasa harus "en" atau "id".',
+      context: 'Pilih konteks yang didukung.',
+      niche: 'Niche harus huruf kecil, angka, dan tanda hubung (mis. general, boardgames).',
+      noCards: 'Tambahkan minimal satu kartu.',
+      easyMissing: (n) => `Kartu ${n}: tambahkan soal mudah.`,
+      hardMissing: (n) => `Kartu ${n}: tambahkan soal susah.`,
+      duplicateEasy: (n) => `Kartu ${n}: soal mudah duplikat.`,
+      duplicateHard: (n) => `Kartu ${n}: soal susah duplikat.`,
+      longEasy: (n) => `Kartu ${n}: soal mudah terlalu panjang.`,
+      longHard: (n) => `Kartu ${n}: soal susah terlalu panjang.`,
+      fewCards: 'Tambahkan minimal 5 kartu agar paket berguna.',
+      rootObject: 'Akar JSON harus berupa objek.',
+      noArrays: 'Paket memerlukan array "cards" atau "easy"/"hard".',
+      noCardsFound: 'Tidak ada kartu di file ini.',
+    },
+    prompt: (pack, languageName, contextName) => `Kamu sedang menulis kartu topik untuk OJinx, game pesta di mana pemain menulis 3 jawaban rahasia dan mendapat poin jika cocok dengan pemain lain.
+
+Kembalikan HANYA JSON valid (tanpa markdown, tanpa komentar) dengan bentuk persis seperti ini:
+{
+  "language": "${pack.language}",
+  "context": "${pack.context}",
+  "niche": "${pack.niche}",
+  "cards": [
+    { "easy": "prompt mudah dan umum", "hard": "prompt lebih susah dan spesifik" }
+  ]
+}
+
+Tulis 15 kartu dalam ${languageName} untuk konteks "${contextName}" dan niche "${pack.niche}".
+
+Aturan:
+- Setiap kartu punya satu prompt mudah (depan kuning) dan satu prompt lebih susah yang masih berkaitan (balik pink).
+- Buat prompt singkat: idealnya di bawah 12 kata.
+- Lucu, spesifik, dan aman untuk usia 10+.
+- Tanpa duplikat, tanpa nomor, tanpa jawaban, tanpa penjelasan.
+- Keluarkan JSON saja.`,
+  },
+};
+
+let makerLang = localStorage.getItem('ojinx-maker-lang')
+  || localStorage.getItem('ojinx-lang')
+  || 'id';
+
 let cards = [{ easy: '', hard: '' }];
+
+function t() {
+  return I18N[makerLang];
+}
 
 function option(value, label) {
   const el = document.createElement('option');
@@ -33,26 +210,32 @@ function option(value, label) {
 
 function contextLabel(id) {
   const item = contexts.contexts.find((entry) => entry.id === id);
-  return item ? item.label.en : id;
+  return item ? (item.label[makerLang] || item.label.en) : id;
 }
 
 function languageLabel(id) {
-  return id === 'id' ? 'Indonesian' : 'English';
+  return makerLang === 'id'
+    ? (id === 'id' ? 'Bahasa Indonesia' : 'Bahasa Inggris')
+    : (id === 'id' ? 'Indonesian' : 'English');
 }
 
-function initMeta() {
-  $('meta-language').replaceChildren(...LANGUAGES.map((lang) => option(lang.id, lang.label)));
-  $('meta-language').value = 'id';
+function populateMetaSelects() {
+  const languageValue = $('meta-language').value;
+  const contextValue = $('meta-context').value;
+
+  $('meta-language').replaceChildren(
+    ...LANGUAGES.map((lang) => option(lang.id, lang.label[makerLang] || lang.label.en)),
+  );
+  $('meta-language').value = languageValue || 'id';
 
   $('meta-context').replaceChildren(
-    ...contexts.contexts.map((item) => option(item.id, item.label.en)),
+    ...contexts.contexts.map((item) => option(item.id, contextLabel(item.id))),
   );
-  $('meta-context').value = 'indonesia';
-
-  $('meta-niche').value = 'general';
+  $('meta-context').value = contextValue || 'indonesia';
 }
 
 function renderCards() {
+  const copy = t();
   const list = $('cards-list');
   const rows = cards.map((card, index) => {
     const row = document.createElement('div');
@@ -61,11 +244,11 @@ function renderCards() {
     const easyField = document.createElement('label');
     easyField.className = 'maker-field';
     const easyLabel = document.createElement('span');
-    easyLabel.textContent = 'Easy (yellow)';
+    easyLabel.textContent = copy.easyLabel;
     const easyInput = document.createElement('textarea');
     easyInput.rows = 2;
     easyInput.value = card.easy;
-    easyInput.placeholder = 'e.g. Best pizza toppings';
+    easyInput.placeholder = copy.easyPlaceholder;
     easyInput.dataset.index = String(index);
     easyInput.dataset.field = 'easy';
     easyField.append(easyLabel, easyInput);
@@ -73,11 +256,11 @@ function renderCards() {
     const hardField = document.createElement('label');
     hardField.className = 'maker-field';
     const hardLabel = document.createElement('span');
-    hardLabel.textContent = 'Hard (pink)';
+    hardLabel.textContent = copy.hardLabel;
     const hardInput = document.createElement('textarea');
     hardInput.rows = 2;
     hardInput.value = card.hard;
-    hardInput.placeholder = 'e.g. Pizza toppings nobody should order';
+    hardInput.placeholder = copy.hardPlaceholder;
     hardInput.dataset.index = String(index);
     hardInput.dataset.field = 'hard';
     hardField.append(hardLabel, hardInput);
@@ -87,7 +270,7 @@ function renderCards() {
     remove.className = 'maker-remove';
     remove.textContent = '✕';
     remove.dataset.remove = String(index);
-    remove.setAttribute('aria-label', `Remove card ${index + 1}`);
+    remove.setAttribute('aria-label', copy.removeCard(index + 1));
 
     row.append(easyField, hardField, remove);
     return row;
@@ -117,21 +300,22 @@ function collectPack() {
 }
 
 function validatePack(pack) {
+  const copy = t();
   const errors = [];
   const warnings = [];
 
   if (!['en', 'id'].includes(pack.language)) {
-    errors.push('Language must be "en" or "id".');
+    errors.push(copy.errors.language);
   }
   if (!contexts.contexts.some((item) => item.id === pack.context)) {
-    errors.push('Choose a supported context.');
+    errors.push(copy.errors.context);
   }
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(pack.niche)) {
-    errors.push('Niche must be lowercase letters, numbers, and hyphens (e.g. general, boardgames).');
+    errors.push(copy.errors.niche);
   }
 
   if (!pack.cards.length) {
-    errors.push('Add at least one card.');
+    errors.push(copy.errors.noCards);
   }
 
   const seenEasy = new Set();
@@ -140,39 +324,40 @@ function validatePack(pack) {
   pack.cards.forEach((card, index) => {
     const n = index + 1;
 
-    if (!card.easy) errors.push(`Card ${n}: add an easy prompt.`);
-    if (!card.hard) errors.push(`Card ${n}: add a hard prompt.`);
+    if (!card.easy) errors.push(copy.errors.easyMissing(n));
+    if (!card.hard) errors.push(copy.errors.hardMissing(n));
 
     if (card.easy) {
       const key = card.easy.toLowerCase();
-      if (seenEasy.has(key)) warnings.push(`Card ${n}: duplicate easy prompt.`);
+      if (seenEasy.has(key)) warnings.push(copy.errors.duplicateEasy(n));
       seenEasy.add(key);
-      if (card.easy.length > 100) warnings.push(`Card ${n}: easy prompt is quite long.`);
+      if (card.easy.length > 100) warnings.push(copy.errors.longEasy(n));
     }
 
     if (card.hard) {
       const key = card.hard.toLowerCase();
-      if (seenHard.has(key)) warnings.push(`Card ${n}: duplicate hard prompt.`);
+      if (seenHard.has(key)) warnings.push(copy.errors.duplicateHard(n));
       seenHard.add(key);
-      if (card.hard.length > 100) warnings.push(`Card ${n}: hard prompt is quite long.`);
+      if (card.hard.length > 100) warnings.push(copy.errors.longHard(n));
     }
   });
 
   if (pack.cards.length > 0 && pack.cards.length < 5) {
-    warnings.push('Add at least 5 cards for a useful pack.');
+    warnings.push(copy.errors.fewCards);
   }
 
   return { errors, warnings };
 }
 
 function renderPreview(pack) {
+  const copy = t();
   const wrap = $('preview');
   const filled = pack.cards.filter((card) => card.easy || card.hard);
 
   if (!filled.length) {
     const empty = document.createElement('p');
     empty.className = 'maker-hint';
-    empty.textContent = 'Cards will appear here once you add them.';
+    empty.textContent = copy.previewEmpty;
     wrap.replaceChildren(empty);
     return;
   }
@@ -195,50 +380,32 @@ function renderPreview(pack) {
 }
 
 function buildPrompt(pack) {
-  return `You are writing topic cards for OJinx, a party game where players secretly write 3 answers and score points for matching the group.
-
-Return ONLY valid JSON (no markdown fences, no commentary) in exactly this shape:
-{
-  "language": "${pack.language}",
-  "context": "${pack.context}",
-  "niche": "${pack.niche}",
-  "cards": [
-    { "easy": "an easy, broad prompt", "hard": "a harder, more niche prompt" }
-  ]
-}
-
-Write 15 cards in ${languageLabel(pack.language)} for the "${contextLabel(pack.context)}" context and the "${pack.niche}" niche.
-
-Rules:
-- Each card needs one easy prompt (yellow front) and one related harder prompt (pink back).
-- Keep prompts short: ideally under 12 words.
-- Be playful, specific, and safe for ages 10+.
-- No duplicates, no numbering, no answers, no explanations.
-- Output JSON only.`;
+  return t().prompt(pack, languageLabel(pack.language), contextLabel(pack.context));
 }
 
 function refresh() {
+  const copy = t();
   const pack = collectPack();
   const { errors, warnings } = validatePack(pack);
   const status = $('status');
 
   let level = 'ok';
-  let message = `Valid pack: ${pack.cards.length} cards · ${pack.cards.length * 2} questions. Ready to download.`;
+  let message = copy.statusValid(pack.cards.length);
 
   if (errors.length) {
     level = 'error';
     message = errors.slice(0, 3).join(' ');
-    if (errors.length > 3) message += ` (+${errors.length - 3} more)`;
+    if (errors.length > 3) message += ` (+${errors.length - 3})`;
   } else if (warnings.length) {
     level = 'warn';
-    message = `Valid with ${warnings.length} warning${warnings.length === 1 ? '' : 's'}: ${warnings.slice(0, 2).join(' ')}`;
+    message = copy.statusWarnings(warnings.length, warnings.slice(0, 2).join(' '));
   }
 
   status.className = `maker-status ${level}`;
   status.textContent = message;
 
   $('target-path').textContent =
-    `Save to: src/data/${pack.language}/${pack.context}/${pack.niche || 'niche'}.json`;
+    `${copy.pathPrefix} src/data/${pack.language}/${pack.context}/${pack.niche || 'niche'}.json`;
   $('btn-download').disabled = errors.length > 0 || pack.cards.length === 0;
   $('ai-prompt').textContent = buildPrompt(pack);
 
@@ -246,12 +413,14 @@ function refresh() {
 }
 
 async function loadFile(file) {
+  const copy = t();
+
   try {
     const text = await file.text();
     const raw = JSON.parse(text);
 
     if (!raw || typeof raw !== 'object') {
-      throw new Error('JSON root must be an object.');
+      throw new Error(copy.errors.rootObject);
     }
 
     let nextCards = [];
@@ -270,10 +439,10 @@ async function loadFile(file) {
         hard: String(hard[index] ?? ''),
       }));
     } else {
-      throw new Error('Pack needs a "cards" array or "easy"/"hard" arrays.');
+      throw new Error(copy.errors.noArrays);
     }
 
-    if (!nextCards.length) throw new Error('No cards found in this file.');
+    if (!nextCards.length) throw new Error(copy.errors.noCardsFound);
 
     cards = nextCards;
     $('meta-language').value = raw.language === 'id' ? 'id' : 'en';
@@ -284,10 +453,10 @@ async function loadFile(file) {
 
     renderCards();
     refresh();
-    $('status').textContent = `Loaded ${file.name}. ${$('status').textContent}`;
+    $('status').textContent = `${copy.statusLoaded(file.name)}${$('status').textContent}`;
   } catch (err) {
     $('status').className = 'maker-status error';
-    $('status').textContent = `Could not load JSON: ${err.message}`;
+    $('status').textContent = copy.statusLoadError(err.message);
   }
 }
 
@@ -339,8 +508,63 @@ async function copyPrompt() {
 
   const btn = $('btn-copy-prompt');
   const previous = btn.textContent;
-  btn.textContent = 'Copied!';
+  btn.textContent = t().copied;
   setTimeout(() => { btn.textContent = previous; }, 1200);
+}
+
+function applyMakerLang() {
+  const copy = t();
+  document.documentElement.lang = makerLang;
+  document.title = copy.pageTitle;
+  document.querySelector('meta[name="description"]')
+    ?.setAttribute('content', copy.metaDescription);
+
+  $('maker-skip-link').textContent = copy.skipLink;
+  $('maker-back').textContent = copy.back;
+  $('maker-tagline').textContent = copy.tagline;
+  $('maker-guide-title').textContent = copy.guideTitle;
+  $('maker-steps').innerHTML = copy.steps.map((step) => `<li>${step}</li>`).join('');
+  $('maker-note').textContent = copy.note;
+
+  $('btn-template').textContent = copy.templateBtn;
+  $('btn-copy-prompt').textContent = copy.copyPromptBtn;
+  $('maker-prompt-summary').textContent = copy.promptSummary;
+  $('maker-load-label').textContent = copy.loadLabel;
+  $('maker-drop-hint').textContent = copy.dropHint;
+  $('btn-download').textContent = copy.downloadBtn;
+
+  $('maker-details-title').textContent = copy.detailsTitle;
+  $('maker-details-hint').textContent = copy.detailsHint;
+  $('maker-language-label').textContent = copy.languageLabel;
+  $('maker-context-label').textContent = copy.contextLabel;
+  $('maker-niche-label').textContent = copy.nicheLabel;
+  $('maker-cards-label').textContent = copy.cardsLabel;
+  $('btn-add-card').textContent = copy.addCard;
+
+  $('maker-preview-title').textContent = copy.previewTitle;
+  $('maker-preview-hint').textContent = copy.previewHint;
+  $('maker-format-title').textContent = copy.formatTitle;
+  $('maker-format-note').innerHTML = copy.formatNote;
+
+  $('maker-footer-text').textContent = copy.footerText;
+  $('maker-footer-link').textContent = copy.footerLink;
+
+  $('maker-lang-en').classList.toggle('active', makerLang === 'en');
+  $('maker-lang-id').classList.toggle('active', makerLang === 'id');
+  $('maker-lang-en').setAttribute('aria-pressed', String(makerLang === 'en'));
+  $('maker-lang-id').setAttribute('aria-pressed', String(makerLang === 'id'));
+  document.querySelector('.maker-lang').setAttribute('aria-label', copy.langLabel);
+
+  populateMetaSelects();
+  renderCards();
+  refresh();
+}
+
+function setMakerLang(next) {
+  if (next === makerLang) return;
+  makerLang = next;
+  localStorage.setItem('ojinx-maker-lang', makerLang);
+  applyMakerLang();
 }
 
 /* ── EVENTS ──────────────────────────────────────── */
@@ -403,8 +627,8 @@ dropZone.addEventListener('drop', (event) => {
 $('btn-download').addEventListener('click', downloadPack);
 $('btn-template').addEventListener('click', downloadTemplate);
 $('btn-copy-prompt').addEventListener('click', copyPrompt);
+$('maker-lang-en').addEventListener('click', () => setMakerLang('en'));
+$('maker-lang-id').addEventListener('click', () => setMakerLang('id'));
 
 /* ── INIT ────────────────────────────────────────── */
-initMeta();
-renderCards();
-refresh();
+applyMakerLang();

@@ -12,7 +12,7 @@ A free, mobile-first companion web app for **JinxO**, the competitive word-assoc
 - **Question contexts:** Indonesia (default), English General, Singapore, Malaysia, Germany.
 - **Niches:** General and Board Games, with support for any new niche added as JSON.
 - Every card is two-sided: **yellow front = easy**, **pink back = harder**.
-- Full English and Indonesian translations, switchable on the fly.
+- Full English and Indonesian translations across the app and the `/maker/` page, switchable on the fly.
 - No repeated questions until the current deck is exhausted.
 - Mobile-first layout with the card centred on screen and a swipeable 3D flip.
 - Settings live in a bottom sheet: language, question context, niche, tutorial, gestures, and shake-to-random.
@@ -102,6 +102,10 @@ Swiping up or down flips the same card between its two questions — the pair st
 The tutorial is launched from the settings bottom sheet and uses the same visual language as the game: a yellow easy front and a pink hard back, with teal/blue stripes, a skewed topic strip, and the matching badge. Each step auto-plays the relevant animation (slide left/right, flip up/down, or shake), and the card is live: swiping the demo in the shown direction advances to the next step. Tapping the demo replays its animation. Progress dots and **Back / Next** buttons provide a non-gesture fallback, and the last step closes the tutorial.
 
 On iOS, shake requires permission: open settings and tap **Enable shake for random topics**. On Android the setting can be turned on directly (the page must be served over HTTPS, or `localhost` during development).
+
+### Localization
+
+The app and the `/maker/` page are fully localized in **English** and **Indonesian**. The app language persists in `localStorage`; the maker follows it by default and has its own EN / ID toggle. Page titles, meta descriptions, skip links, ARIA labels, settings, tutorial copy, validation messages, and the AI prompt all switch with the language. Context and niche labels come from `src/data/contexts.json`.
 
 ---
 

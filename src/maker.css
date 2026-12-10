@@ -24,6 +24,38 @@
 .maker-back:hover { background: rgba(255, 255, 255, .26); }
 .maker-back:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
 
+.maker-lang {
+  position: absolute;
+  top: calc(.8rem + env(safe-area-inset-top));
+  right: .9rem;
+  z-index: 2;
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, .4);
+  border-radius: 100px;
+  background: rgba(255, 255, 255, .14);
+}
+.maker-lang-btn {
+  border: none;
+  border-radius: 100px;
+  background: transparent;
+  color: var(--white);
+  padding: .3rem .6rem;
+  font-family: inherit;
+  font-size: .72rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.maker-lang-btn.active {
+  background: var(--white);
+  color: var(--pink);
+}
+.maker-lang-btn:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 1px;
+}
+
 .maker-main {
   width: 100%;
   max-width: 960px;
@@ -346,5 +378,6 @@ footer a:hover { text-decoration: underline; }
   .maker-card-row { grid-template-columns: 1fr; }
   .maker-remove { justify-self: end; }
   .preview-row { grid-template-columns: 1fr; }
-  .maker-back { font-size: .7rem; }
+  .maker-back { font-size: .68rem; padding: .3rem .6rem; }
+  .maker-lang-btn { font-size: .68rem; padding: .25rem .5rem; }
 }

@@ -87,6 +87,10 @@ window.addEventListener('orientationchange', syncHeaderHeight);
 /* ── UI STRINGS ──────────────────────────────────── */
 const UI = {
   en: {
+    pageTitle:      'OJinx – Topic Card Generator',
+    metaDescription:'OJinx Topic Card Generator – Generate topic cards for JinxO, the social prediction board game where players guess how others think. For ages 10+, 3+ players.',
+    skipLink:       'Skip to card generator',
+    genHeading:     'Topic Card Generator',
     tagline:        'Guess how others think · Match to score · Jinx to win big',
     genBtn:         'New Topic Card',
     settingsTitle:  'Settings',
@@ -137,11 +141,16 @@ const UI = {
     jinxoPlayers:   'Players',
     jinxoAge:       'Ages',
     jinxoTime:      'Play time',
+    jinxoSpecs:     'JinxO game details',
     jinxoBuy:       'Buy JinxO',
     jinxoRetailers: 'Find a retailer',
     jinxoCredits:   'Designed by Martin Ang · Published by Tabletoys Games · Art by UNTAI Studio',
   },
   id: {
+    pageTitle:      'OJinx – Generator Kartu Topik',
+    metaDescription:'Generator Kartu Topik OJinx – Buat kartu topik untuk JinxO, game prediksi sosial tempat pemain menebak pikiran orang lain. Usia 10+, 3+ pemain.',
+    skipLink:       'Lompat ke generator kartu',
+    genHeading:     'Generator Kartu Topik',
     tagline:        'Tebak pikiran orang lain · Cocok untuk poin · Jinx untuk menang besar',
     genBtn:         'Kartu Topik Baru',
     settingsTitle:  'Pengaturan',
@@ -192,6 +201,7 @@ const UI = {
     jinxoPlayers:   'Pemain',
     jinxoAge:       'Usia',
     jinxoTime:      'Durasi',
+    jinxoSpecs:     'Detail game JinxO',
     jinxoBuy:       'Beli JinxO',
     jinxoRetailers: 'Cari retailer',
     jinxoCredits:   'Dirancang oleh Martin Ang · Diterbitkan oleh Tabletoys Games · Ilustrasi oleh UNTAI Studio',
@@ -298,6 +308,15 @@ function populateNicheSelect() {
 function applyUIStrings() {
   const t = UI[lang];
   document.documentElement.lang = lang;
+  document.title = t.pageTitle;
+  document.querySelector('meta[name="description"]')
+    ?.setAttribute('content', t.metaDescription);
+  document.querySelector('meta[property="og:title"]')
+    ?.setAttribute('content', t.pageTitle);
+  document.querySelector('meta[property="og:description"]')
+    ?.setAttribute('content', t.metaDescription);
+  $('skip-link').textContent = t.skipLink;
+  $('gen-heading').textContent = t.genHeading;
 
   $('tagline').textContent = t.tagline;
   $('btn-generate').innerHTML = `<span aria-hidden="true">✦</span> ${t.genBtn}`;
@@ -351,6 +370,7 @@ function applyUIStrings() {
   $('jinxo-kicker').textContent = t.jinxoKicker;
   $('jinxo-sub').textContent = t.jinxoSub;
   $('jinxo-desc').textContent = t.jinxoDesc;
+  $('jinxo-specs').setAttribute('aria-label', t.jinxoSpecs);
   $('jinxo-players-label').textContent = t.jinxoPlayers;
   $('jinxo-age-label').textContent = t.jinxoAge;
   $('jinxo-time-label').textContent = t.jinxoTime;
