@@ -328,6 +328,125 @@ CSV/Excel format: first row `easy,hard` (or `mudah,susah`), then one card per ro
 
 ---
 
+## Panduan kontribusi untuk pemula
+
+Panduan ini untuk kamu yang baru pertama kali memakai GitHub. Kamu **tidak harus bisa Git** untuk mengirim soal — ada dua cara: lewat GitHub web (paling mudah) atau lewat terminal.
+
+> **Penting:** kamu tidak bisa push langsung ke `main` repo utama. Alur yang benar adalah **fork → buat pertanyaan → commit → push ke fork kamu → buka Pull Request (PR)**. Maintainer yang akan merge PR ke `main`.
+
+### 1. Fork repo
+
+1. Buat akun GitHub (gratis) di https://github.com/signup.
+2. Buka repo utama: **https://github.com/legionsa/OJinx**.
+3. Klik tombol **Fork** di kanan atas, lalu **Create fork**.
+4. Sekarang kamu punya salinan sendiri di `https://github.com/<username>/OJinx`.
+
+### 2. Cara termudah: GitHub web (tanpa terminal)
+
+1. Buka fork kamu: `https://github.com/<username>/OJinx`.
+2. Buat soal lewat maker: buka **https://ojinx.vercel.app/maker/**, lalu ikuti langkah di bagian [Question maker](#question-maker-at-maker). Download file JSON-nya.
+3. Di fork kamu, buka folder `src/data/`. Pilih bahasa dan konteks yang sesuai, misalnya `src/data/en/singapore/`.
+4. Klik **Add file → Create new file**.
+5. Beri nama file sesuai niche, misalnya `general.json`. Path lengkapnya menjadi `src/data/en/singapore/general.json`.
+6. Paste isi JSON, lalu klik **Commit changes**.
+7. GitHub akan menawarkan **Compare & pull request**. Klik, pastikan arahnya:
+   - **base repository:** `legionsa/OJinx`
+   - **base branch:** `main`
+   - **head repository:** `<username>/OJinx`
+8. Isi judul dan deskripsi PR, lalu klik **Create pull request**. Tunggu CI hijau dan review maintainer.
+
+Mau menambah soal ke pack yang sudah ada? Buka file JSON-nya di GitHub, klik ikon pensil, tambahkan objek kartu baru sebelum `]` terakhir, lalu commit.
+
+### 3. Cara terminal (lokal)
+
+```bash
+# 1. Fork dulu lewat GitHub, lalu clone fork kamu
+git clone https://github.com/<username>/OJinx.git
+cd OJinx
+npm install
+npm run dev
+
+# 2. Buat branch baru (jangan commit langsung ke main)
+git checkout -b add-singapore-questions
+
+# 3. Buat atau edit file pack
+#    contoh: src/data/en/singapore/general.json
+
+# 4. Validasi sebelum commit
+npm run packs:index
+npm run validate:packs
+
+# 5. Commit dan push ke fork kamu
+git add src/data/en/singapore/general.json
+git commit -m "Add Singapore general question pack"
+git push origin add-singapore-questions
+```
+
+Setelah push, buka halaman fork kamu di GitHub dan klik **Compare & pull request** untuk mengirim PR ke `legionsa/OJinx:main`.
+
+### 4. Bikin pertanyaannya
+
+1. Buka **https://ojinx.vercel.app/maker/**.
+2. Pilih **Language**, **Context**, dan **Niche**.
+3. Klik **Download template** atau **Copy AI prompt**.
+4. Minta AI membuat JSON dengan format `cards` (setiap kartu punya `easy` dan `hard`).
+5. Load JSON, import CSV/Excel, atau pakai bulk paste di maker.
+6. Perbaiki error yang muncul. Warnings boleh, tetapi sebaiknya dirapikan.
+7. Klik **Try in app** untuk mengetes sebelum commit.
+8. Klik **Download pack**, lalu letakkan file di `src/data/<language>/<context>/<niche>.json`.
+
+Target yang baik: **10–20 kartu per pack**, prompt pendek, mudah = depan kuning, susah = balik pink, aman untuk usia 10+, dan tidak ada duplikat.
+
+### 5. Checklist sebelum commit / PR
+
+- [ ] File ada di `src/data/<language>/<context>/<niche>.json`.
+- [ ] Isi `language`, `context`, dan `niche` cocok dengan nama folder/file.
+- [ ] Ada minimal 5 kartu (idealnya 10–20), masing-masing punya `easy` dan `hard`.
+- [ ] Tidak ada prompt kosong atau duplikat.
+- [ ] `npm run validate:packs` lolos (error harus 0; warning boleh).
+- [ ] Sudah dicoba lewat **Try in app**.
+- [ ] Tidak mengedit `src/generated/pack-index.json` secara manual.
+- [ ] Tidak meng-commit `node_modules`, `dist`, atau `.DS_Store`.
+
+### 6. PR dan CI
+
+Judul PR yang jelas, misalnya:
+
+```text
+Add Singapore general question pack
+```
+
+Contoh deskripsi PR:
+
+```text
+Pack: en/singapore/general
+Cards: 12
+Questions: 24
+Tested with: /maker/ + Try in app
+```
+
+CI akan menjalankan `.github/workflows/validate-packs.yml` (generate index → validate → build). Kalau semua hijau, PR siap direview. Kalau merah:
+
+1. Buka tab **Actions** → workflow yang gagal.
+2. Baca pesan error-nya.
+3. Perbaiki JSON (atau jalankan `npm run packs:index` kalau index stale).
+4. Commit dan push lagi; CI akan jalan otomatis.
+
+### 7. Troubleshooting cepat
+
+| Masalah | Solusi |
+| --- | --- |
+| `index is stale` | Jalankan `npm run packs:index`, lalu commit index-nya. |
+| `duplicate pack` | Gunakan niche baru atau gabungkan soal ke file yang sudah ada. |
+| `empty easy/hard prompt` | Lengkapi kedua sisi kartu di maker. |
+| `language must be "en" or "id"` | Benahi metadata `language`. |
+| `Permission denied` | Kamu push ke repo utama, bukan fork. Push ke `origin` fork kamu. |
+| Warning `581 cards is very large` | Itu pack lama yang memang besar; bukan error. |
+
+Terima kasih sudah ikut menambah soal untuk OJinx!
+
+---
+
 ## About JinxO
 
 **JinxO: Time to Sync or Sink** is a competitive word-association party game. Players secretly write answers to a topic and score when their answers match the group — but matching *exactly one* other player triggers a **JinxO** and a bigger bonus. Answers that match nobody score nothing.
