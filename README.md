@@ -14,6 +14,7 @@ A free, mobile-first companion web app for **JinxO**, the competitive word-assoc
 - No repeated cards until the current deck is exhausted.
 - Mobile-first layout with the card centred on screen and a swipeable 3D flip.
 - Settings live in a bottom sheet: difficulty, language, gestures, and shake-to-random.
+- Interactive tutorial with an animated pink demo card that shows every gesture.
 - Swipe left to review the previous card, swipe right for a new one, swipe up/down to flip.
 - Shake your phone for a random card (with an iOS motion-permission prompt).
 - Keyboard support (`←` / `→` navigate, `↑` / `↓` flip, `Space` / `Enter` draw) and screen-reader announcements.
@@ -72,6 +73,8 @@ The repo includes `vercel.json`, so importing the project into Vercel is enough.
 5. Shake your phone for a random card (enable it once in settings).
 6. Read the category aloud and play the round using your JinxO boards.
 
+New to the app? Open **Settings → Play interactive tutorial**. It walks through each gesture with a pink demo card: you can swipe the card yourself or use **Back / Next**.
+
 ### Gestures & settings
 
 | Action | Result |
@@ -86,6 +89,10 @@ The repo includes `vercel.json`, so importing the project into Vercel is enough.
 | `Space` / `Enter` | New question |
 
 Swiping up or down only flips the card — the question stays the same. The settings sheet also shows this gesture list in the selected language.
+
+### Interactive tutorial
+
+The tutorial is launched from the settings bottom sheet and uses the same visual language as the game: a pink JinxO-style card with teal/blue stripes, a skewed topic strip, and the difficulty badge. Each step auto-plays the relevant animation (slide left/right, flip up/down, or shake), and the card is live: swiping the demo in the shown direction advances to the next step. Tapping the demo replays its animation. Progress dots and **Back / Next** buttons provide a non-gesture fallback, and the last step closes the tutorial.
 
 On iOS, shake requires permission: open settings and tap **Enable shake for random topics**. On Android the setting can be turned on directly (the page must be served over HTTPS, or `localhost` during development).
 

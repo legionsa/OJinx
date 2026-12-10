@@ -181,6 +181,14 @@
       </div>
 
       <div class="setting-block">
+        <button class="tutorial-launch" id="btn-open-tutorial" type="button"
+                aria-haspopup="dialog" aria-controls="tutorial">
+          <span class="tutorial-launch-icon" aria-hidden="true">▶</span>
+          <span id="tutorial-launch-label">Play interactive tutorial</span>
+        </button>
+      </div>
+
+      <div class="setting-block">
         <p class="setting-label" id="gestures-label">Gestures</p>
         <ul class="gesture-list" aria-labelledby="gestures-label">
           <li><span class="gesture-icon" aria-hidden="true">→</span><span id="gesture-next"></span></li>
@@ -196,6 +204,66 @@
           Enable shake for random topics
         </button>
         <p class="setting-note" id="shake-note"></p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── INTERACTIVE TUTORIAL ────────────────────── -->
+  <div class="tutorial-backdrop" id="tutorial-backdrop" hidden></div>
+
+  <section class="tutorial" id="tutorial" role="dialog" aria-modal="true"
+           aria-labelledby="tutorial-title" aria-hidden="true" tabindex="-1" hidden>
+    <div class="tutorial-panel">
+
+      <div class="tutorial-head">
+        <div class="tutorial-heading">
+          <p class="tutorial-kicker" id="tutorial-kicker">Interactive tutorial</p>
+          <h2 id="tutorial-title">How to play OJinx</h2>
+        </div>
+        <button class="sheet-close" id="btn-close-tutorial" type="button" aria-label="Close tutorial">✕</button>
+      </div>
+
+      <div class="tutorial-stage" id="tutorial-stage" data-dir="right">
+        <div class="tutorial-scene" id="tutorial-scene">
+          <div class="tutorial-flipper" id="tutorial-flipper">
+
+            <article class="topic-card demo-card pink" id="demo-front">
+              <span class="stripe-blue top"    aria-hidden="true"></span>
+              <span class="stripe-blue bottom" aria-hidden="true"></span>
+              <span class="card-badge" id="demo-badge" aria-hidden="true">🌶 Hard</span>
+              <div class="card-topic-wrap">
+                <div class="card-topic-inner">
+                  <p class="card-topic" id="demo-topic">Best pizza toppings</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="topic-card demo-card demo-back pink" id="demo-back" aria-hidden="true">
+              <span class="stripe-blue top"    aria-hidden="true"></span>
+              <span class="stripe-blue bottom" aria-hidden="true"></span>
+              <span class="card-badge" id="demo-back-badge" aria-hidden="true">🌶 Hard</span>
+              <div class="demo-back-inner">
+                <p class="demo-back-kicker" id="demo-back-kicker">How to play</p>
+                <p class="demo-back-hint" id="demo-back-hint">Match answers with the group to score.</p>
+              </div>
+            </article>
+
+          </div>
+        </div>
+        <div class="tutorial-arrow" id="tutorial-arrow" aria-hidden="true">→</div>
+      </div>
+
+      <div class="tutorial-copy">
+        <h3 id="tutorial-step-title">Swipe right</h3>
+        <p id="tutorial-step-text">Swipe right to draw a new topic card.</p>
+      </div>
+
+      <div class="tutorial-progress" id="tutorial-progress" aria-hidden="true"></div>
+
+      <div class="tutorial-actions">
+        <button class="tutorial-btn ghost" id="btn-tutorial-back" type="button">Back</button>
+        <button class="tutorial-btn primary" id="btn-tutorial-next" type="button">Next</button>
       </div>
 
     </div>

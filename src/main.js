@@ -12,6 +12,8 @@ let historyIndex = -1;
 let cardSeq    = 0;
 let isFlipped  = false;
 let isSheetOpen = false;
+let isTutorialOpen = false;
+let tutorialIndex = 0;
 let shakeEnabled = false;
 let shakeNoteKey = null;
 let lastShakeAt = 0;
@@ -62,6 +64,22 @@ const UI = {
     ariaNew:        'Generate a new topic card',
     ariaSettings:   'Open settings',
     announceNew:    'New topic card:',
+    tutorialLaunch: 'Play interactive tutorial',
+    tutorialKicker: 'Interactive tutorial',
+    tutorialTitle:  'How to play OJinx',
+    tutorialClose:  'Close tutorial',
+    tutorialBack:   'Back',
+    tutorialNext:   'Next',
+    tutorialDone:   'Got it',
+    tutorialDemoTopic: 'Best pizza toppings',
+    tutorialDemoHint:  'Match answers with the group to score.',
+    tutorialSteps: [
+      { dir: 'right', arrow: '→', title: 'Swipe right', text: 'Swipe right to draw a new topic card.' },
+      { dir: 'left',  arrow: '←', title: 'Swipe left',  text: 'Swipe left to go back to the previous card.' },
+      { dir: 'up',    arrow: '↑', title: 'Swipe up',    text: 'Swipe up to see the back of the card.' },
+      { dir: 'down',  arrow: '↓', title: 'Swipe down',  text: 'Swipe down to return to the front.' },
+      { dir: 'shake', arrow: '⇄', title: 'Shake',       text: 'Shake your phone for a random topic. Turn it on in Settings.' },
+    ],
     jinxoKicker:    'The game behind OJinx',
     jinxoSub:       'Time to Sync or Sink',
     jinxoDesc:      'JinxO is a competitive word-association party game. Write answers that match the group to score — match exactly one other player for a JinxO bonus. This generator is a free companion for drawing extra topic cards.',
@@ -103,6 +121,22 @@ const UI = {
     ariaNew:        'Buat kartu topik baru',
     ariaSettings:   'Buka pengaturan',
     announceNew:    'Kartu topik baru:',
+    tutorialLaunch: 'Main tutorial interaktif',
+    tutorialKicker: 'Tutorial interaktif',
+    tutorialTitle:  'Cara main OJinx',
+    tutorialClose:  'Tutup tutorial',
+    tutorialBack:   'Kembali',
+    tutorialNext:   'Lanjut',
+    tutorialDone:   'Mengerti',
+    tutorialDemoTopic: 'Topping pizza favorit',
+    tutorialDemoHint:  'Cocokkan jawaban dengan grup untuk dapat poin.',
+    tutorialSteps: [
+      { dir: 'right', arrow: '→', title: 'Geser kanan', text: 'Geser ke kanan untuk menarik kartu topik baru.' },
+      { dir: 'left',  arrow: '←', title: 'Geser kiri',  text: 'Geser ke kiri untuk kembali ke kartu sebelumnya.' },
+      { dir: 'up',    arrow: '↑', title: 'Geser atas',  text: 'Geser ke atas untuk melihat balik kartu.' },
+      { dir: 'down',  arrow: '↓', title: 'Geser bawah', text: 'Geser ke bawah untuk kembali ke depan.' },
+      { dir: 'shake', arrow: '⇄', title: 'Goyangkan',   text: 'Goyangkan HP untuk topik acak. Aktifkan dulu di Pengaturan.' },
+    ],
     jinxoKicker:    'Game di balik OJinx',
     jinxoSub:       'Time to Sync or Sink',
     jinxoDesc:      'JinxO adalah game pesta asosiasi kata yang kompetitif. Tulis jawaban yang cocok dengan grup untuk mendapat poin — cocok dengan tepat satu pemain lain untuk bonus JinxO. Generator ini adalah pendamping gratis untuk menarik kartu topik tambahan.',
@@ -162,6 +196,19 @@ function applyUIStrings() {
   $('gesture-unflip').textContent = t.gestureUnflip;
   $('gesture-shake').textContent = t.gestureShake;
 
+  // Tutorial
+  $('tutorial-launch-label').textContent = t.tutorialLaunch;
+  $('tutorial-kicker').textContent = t.tutorialKicker;
+  $('tutorial-title').textContent = t.tutorialTitle;
+  $('btn-close-tutorial').setAttribute('aria-label', t.tutorialClose);
+  $('btn-tutorial-back').textContent = t.tutorialBack;
+  $('btn-tutorial-next').textContent = t.tutorialNext;
+  $('demo-topic').textContent = t.tutorialDemoTopic;
+  $('demo-back-hint').textContent = t.tutorialDemoHint;
+  $('demo-back-kicker').textContent = t.backKicker;
+  $('demo-badge').textContent = t.hardBadge;
+  $('demo-back-badge').textContent = t.hardBadge;
+
   // Card back
   $('back-kicker').textContent = t.backKicker;
   $('back-hint').textContent = t.backHint;
@@ -193,6 +240,9 @@ function applyUIStrings() {
   $('jinxo-buy').textContent = t.jinxoBuy;
   $('jinxo-retailers').textContent = t.jinxoRetailers;
   $('jinxo-credits').textContent = t.jinxoCredits;
+
+  // Refresh the open tutorial in the new language
+  if (isTutorialOpen) renderTutorialStep(tutorialIndex);
 
   // Footer
   document.querySelector('footer p').textContent = t.footer;
@@ -315,7 +365,7 @@ function setLang(nextLang) {
 
 /* ── SHAKE TO RANDOM ─────────────────────────────── */
 function onMotion(event) {
-  if (!shakeEnabled || isSheetOpen) return;
+  if (!shakeEnabled || isSheetOpen || isTutorialOpen) return;
 
   const acc = event.accelerationIncludingGravity || event.acceleration;
   if (!acc) return;
@@ -396,7 +446,7 @@ function initShake() {
 
 /* ── SETTINGS SHEET ──────────────────────────────── */
 function openSettings() {
-  if (isSheetOpen) return;
+  if (isSheetOpen || isTutorialOpen) return;
   isSheetOpen = true;
 
   const sheet = $('settings-sheet');
@@ -415,7 +465,7 @@ function openSettings() {
   $('btn-close-settings').focus({ preventScroll: true });
 }
 
-function closeSettings() {
+function closeSettings(restoreFocus = true) {
   if (!isSheetOpen) return;
   isSheetOpen = false;
 
@@ -433,7 +483,116 @@ function closeSettings() {
     backdrop.hidden = true;
   }, 340);
 
-  setTimeout(() => $('btn-settings').focus({ preventScroll: true }), 340);
+  if (restoreFocus) {
+    setTimeout(() => $('btn-settings').focus({ preventScroll: true }), 340);
+  }
+}
+
+/* ── INTERACTIVE TUTORIAL ────────────────────────── */
+function openTutorial() {
+  if (isTutorialOpen) return;
+  if (isSheetOpen) closeSettings(false);
+
+  isTutorialOpen = true;
+  tutorialIndex = 0;
+
+  const overlay = $('tutorial');
+  const backdrop = $('tutorial-backdrop');
+  overlay.hidden = false;
+  backdrop.hidden = false;
+  document.body.classList.add('tutorial-open');
+  overlay.setAttribute('aria-hidden', 'false');
+
+  renderTutorialStep(0);
+
+  requestAnimationFrame(() => {
+    overlay.classList.add('open');
+    backdrop.classList.add('show');
+  });
+
+  $('btn-close-tutorial').focus({ preventScroll: true });
+}
+
+function closeTutorial() {
+  if (!isTutorialOpen) return;
+  isTutorialOpen = false;
+
+  const overlay = $('tutorial');
+  const backdrop = $('tutorial-backdrop');
+  overlay.classList.remove('open');
+  backdrop.classList.remove('show');
+  overlay.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('tutorial-open');
+
+  setTimeout(() => {
+    if (isTutorialOpen) return;
+    overlay.hidden = true;
+    backdrop.hidden = true;
+  }, 320);
+
+  setTimeout(() => $('btn-settings').focus({ preventScroll: true }), 320);
+}
+
+function renderTutorialStep(index) {
+  const t = UI[lang];
+  const steps = t.tutorialSteps;
+  const step = steps[index];
+  if (!step) return;
+
+  tutorialIndex = index;
+
+  $('tutorial-step-title').textContent = step.title;
+  $('tutorial-step-text').textContent = step.text;
+  $('tutorial-arrow').textContent = step.arrow;
+  $('tutorial-stage').setAttribute('data-dir', step.dir);
+
+  $('tutorial-progress').innerHTML = steps
+    .map((_, i) => `<span class="tut-dot${i === index ? ' active' : ''}"></span>`)
+    .join('');
+
+  $('btn-tutorial-back').disabled = index === 0;
+  $('btn-tutorial-next').textContent =
+    index === steps.length - 1 ? t.tutorialDone : t.tutorialNext;
+
+  const flipper = $('tutorial-flipper');
+  const scene = $('tutorial-scene');
+
+  scene.classList.remove('demo-right', 'demo-left', 'demo-shake');
+  scene.style.transform = '';
+
+  // Steps 3 and 4 show the flip: up reveals the back, down returns.
+  if (step.dir === 'up') {
+    flipper.classList.remove('flipped');
+    void flipper.offsetWidth;
+    flipper.classList.add('flipped');
+  } else if (step.dir === 'down') {
+    flipper.classList.add('flipped');
+    void flipper.offsetWidth;
+    flipper.classList.remove('flipped');
+  } else {
+    flipper.classList.remove('flipped');
+  }
+  $('demo-front').setAttribute('aria-hidden', step.dir === 'up' ? 'true' : 'false');
+  $('demo-back').setAttribute('aria-hidden', step.dir === 'up' ? 'false' : 'true');
+
+  if (['right', 'left', 'shake'].includes(step.dir)) {
+    void scene.offsetWidth;
+    scene.classList.add(`demo-${step.dir}`);
+  }
+}
+
+function nextTutorial() {
+  const steps = UI[lang].tutorialSteps;
+  if (tutorialIndex >= steps.length - 1) {
+    closeTutorial();
+    return;
+  }
+  renderTutorialStep(tutorialIndex + 1);
+}
+
+function prevTutorial() {
+  if (tutorialIndex <= 0) return;
+  renderTutorialStep(tutorialIndex - 1);
 }
 
 /* ── SWIPE GESTURES ──────────────────────────────── */
@@ -490,8 +649,89 @@ motion.addEventListener('animationend', () => {
   motion.classList.remove('anim-next', 'anim-prev', 'anim-random');
 });
 
+/* ── TUTORIAL TOUCH DEMO ─────────────────────────── */
+const tutStage = $('tutorial-stage');
+const tutScene = $('tutorial-scene');
+let tutDrag = null;
+
+tutStage.addEventListener('pointerdown', (event) => {
+  if (!isTutorialOpen) return;
+  if (event.button != null && event.button !== 0) return;
+  tutDrag = { x: event.clientX, y: event.clientY, id: event.pointerId, moved: false };
+  tutScene.classList.remove('demo-right', 'demo-left', 'demo-shake');
+  tutScene.style.transform = '';
+  try { tutStage.setPointerCapture(event.pointerId); } catch (err) { /* no-op */ }
+});
+
+tutStage.addEventListener('pointermove', (event) => {
+  if (!tutDrag || event.pointerId !== tutDrag.id) return;
+  const dx = event.clientX - tutDrag.x;
+  const dy = event.clientY - tutDrag.y;
+  if (Math.abs(dx) > 4 || Math.abs(dy) > 4) tutDrag.moved = true;
+  const horizontal = Math.abs(dx) >= Math.abs(dy);
+  const tx = horizontal ? dx : dx * 0.25;
+  const ty = horizontal ? dy * 0.2 : dy;
+  tutScene.style.transform = `translate(${tx}px, ${ty}px) rotate(${tx * 0.02}deg)`;
+});
+
+function endTutorialDrag(event) {
+  if (!tutDrag || event.pointerId !== tutDrag.id) return;
+
+  const dx = event.clientX - tutDrag.x;
+  const dy = event.clientY - tutDrag.y;
+  const wasMoved = tutDrag.moved;
+  tutDrag = null;
+
+  tutScene.style.transform = '';
+  try { tutStage.releasePointerCapture(event.pointerId); } catch (err) { /* no-op */ }
+
+  const step = UI[lang].tutorialSteps[tutorialIndex];
+  if (!step) return;
+
+  const adx = Math.abs(dx);
+  const ady = Math.abs(dy);
+  let matched = false;
+
+  if (step.dir === 'right') matched = adx > 40 && adx > ady && dx > 0;
+  else if (step.dir === 'left') matched = adx > 40 && adx > ady && dx < 0;
+  else if (step.dir === 'up') matched = ady > 40 && ady > adx && dy < 0;
+  else if (step.dir === 'down') matched = ady > 40 && ady > adx && dy > 0;
+  else if (step.dir === 'shake') {
+    if (!wasMoved) nextTutorial();
+    return;
+  }
+
+  if (matched) {
+    nextTutorial();
+  } else if (!wasMoved) {
+    // Tapping the demo replays its animation.
+    renderTutorialStep(tutorialIndex);
+  }
+}
+
+tutStage.addEventListener('pointerup', endTutorialDrag);
+tutStage.addEventListener('pointercancel', endTutorialDrag);
+
+tutScene.addEventListener('animationend', () => {
+  tutScene.classList.remove('demo-right', 'demo-left', 'demo-shake');
+});
+
 /* ── KEYBOARD ────────────────────────────────────── */
 document.addEventListener('keydown', (event) => {
+  if (isTutorialOpen) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeTutorial();
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      nextTutorial();
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      prevTutorial();
+    }
+    return;
+  }
+
   if (event.key === 'Escape' && isSheetOpen) {
     event.preventDefault();
     closeSettings();
@@ -538,6 +778,11 @@ $('btn-random').addEventListener('click', () => setColorMode('random'));
 $('btn-lang-en').addEventListener('click', () => setLang('en'));
 $('btn-lang-id').addEventListener('click', () => setLang('id'));
 $('btn-shake-toggle').addEventListener('click', toggleShake);
+$('btn-open-tutorial').addEventListener('click', openTutorial);
+$('btn-close-tutorial').addEventListener('click', closeTutorial);
+$('tutorial-backdrop').addEventListener('click', closeTutorial);
+$('btn-tutorial-back').addEventListener('click', prevTutorial);
+$('btn-tutorial-next').addEventListener('click', nextTutorial);
 
 /* ── INIT ────────────────────────────────────────── */
 syncHeaderHeight();
