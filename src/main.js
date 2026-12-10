@@ -44,6 +44,15 @@ const UI = {
     ariaLang:      'Language selector',
     ariaDiff:      'Difficulty preference',
     announceNew:   'New topic card:',
+    jinxoKicker:   'The game behind OJinx',
+    jinxoSub:      'Time to Sync or Sink',
+    jinxoDesc:     'JinxO is a competitive word-association party game. Write answers that match the group to score — match exactly one other player for a JinxO bonus. This generator is a free companion for drawing extra topic cards.',
+    jinxoPlayers:  'Players',
+    jinxoAge:      'Ages',
+    jinxoTime:     'Play time',
+    jinxoBuy:      'Buy JinxO',
+    jinxoRetailers:'Find a retailer',
+    jinxoCredits:  'Designed by Martin Ang · Published by Tabletoys Games · Art by UNTAI Studio',
   },
   id: {
     tagline:       'Tebak pikiran orang lain · Cocok untuk poin · Jinx untuk menang besar',
@@ -78,6 +87,15 @@ const UI = {
     ariaLang:      'Pemilih bahasa',
     ariaDiff:      'Preferensi tingkat kesulitan',
     announceNew:   'Kartu topik baru:',
+    jinxoKicker:   'Game di balik OJinx',
+    jinxoSub:      'Time to Sync or Sink',
+    jinxoDesc:     'JinxO adalah game pesta asosiasi kata yang kompetitif. Tulis jawaban yang cocok dengan grup untuk mendapat poin — cocok dengan tepat satu pemain lain untuk bonus JinxO. Generator ini adalah pendamping gratis untuk menarik kartu topik tambahan.',
+    jinxoPlayers:  'Pemain',
+    jinxoAge:      'Usia',
+    jinxoTime:     'Durasi',
+    jinxoBuy:      'Beli JinxO',
+    jinxoRetailers:'Cari retailer',
+    jinxoCredits:  'Dirancang oleh Martin Ang · Diterbitkan oleh Tabletoys Games · Ilustrasi oleh UNTAI Studio',
   },
 };
 
@@ -151,6 +169,17 @@ function applyUIStrings() {
   chips.forEach(c => {
     document.getElementById(c).textContent = t[c];
   });
+
+  // JinxO info section
+  document.getElementById('jinxo-kicker').textContent  = t.jinxoKicker;
+  document.getElementById('jinxo-sub').textContent     = t.jinxoSub;
+  document.getElementById('jinxo-desc').textContent    = t.jinxoDesc;
+  document.getElementById('jinxo-players-label').textContent = t.jinxoPlayers;
+  document.getElementById('jinxo-age-label').textContent     = t.jinxoAge;
+  document.getElementById('jinxo-time-label').textContent    = t.jinxoTime;
+  document.getElementById('jinxo-buy').textContent       = t.jinxoBuy;
+  document.getElementById('jinxo-retailers').textContent = t.jinxoRetailers;
+  document.getElementById('jinxo-credits').textContent   = t.jinxoCredits;
 
   // Footer
   document.querySelector('footer p').textContent = t.footer;

@@ -366,6 +366,92 @@ main {
   display: flex; align-items: center; gap: .3rem;
 }
 
+/* ── JINXO INFO ───────────────────────────────────── */
+.jinxo-section {
+  margin-top: 2rem;
+  background: var(--white);
+  border-radius: 22px;
+  padding: 2rem 1.5rem;
+  box-shadow: var(--shadow-sm);
+  border-top: 6px solid var(--teal);
+  text-align: center;
+}
+.jinxo-kicker {
+  display: block;
+  font-size: .72rem; font-weight: 800;
+  letter-spacing: .14em; text-transform: uppercase;
+  color: var(--teal-dark);
+}
+.jinxo-heading h2 {
+  margin-top: .3rem;
+  font-size: clamp(2rem, 8vw, 2.6rem);
+  font-weight: 900; line-height: 1;
+  letter-spacing: -.02em;
+  color: var(--pink);
+}
+.jinxo-sub {
+  margin-top: .15rem;
+  font-size: .95rem; font-weight: 700;
+  color: var(--text-mid);
+}
+.jinxo-desc {
+  margin: 1rem auto 0;
+  max-width: 46ch;
+  font-size: .92rem; font-weight: 500; line-height: 1.55;
+  color: var(--text-mid);
+}
+.jinxo-specs {
+  list-style: none;
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: .55rem; margin: 1.3rem 0 1.1rem;
+}
+.jinxo-specs li {
+  background: var(--pink-light);
+  border-radius: 14px;
+  padding: .55rem 1.05rem;
+  min-width: 92px;
+  display: flex; flex-direction: column; gap: .1rem;
+}
+.spec-value {
+  font-size: 1.05rem; font-weight: 900; color: var(--text-dark);
+}
+.spec-label {
+  font-size: .68rem; font-weight: 800;
+  letter-spacing: .05em; text-transform: uppercase;
+  color: var(--text-mid);
+}
+.jinxo-actions {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: .6rem; margin-top: .5rem;
+}
+.jinxo-buy,
+.jinxo-link {
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-btn);
+  padding: .75rem 1.5rem;
+  font-size: .9rem; font-weight: 800; letter-spacing: .03em;
+  text-decoration: none;
+  transition: background var(--dur-fast), color var(--dur-fast), transform var(--dur-fast), box-shadow var(--dur-fast);
+}
+.jinxo-buy {
+  background: var(--pink); color: var(--white);
+  box-shadow: var(--shadow-btn);
+}
+.jinxo-buy:hover { background: var(--pink-vivid); box-shadow: 0 8px 28px rgba(181,0,74,.4); }
+.jinxo-link {
+  background: transparent; color: var(--pink);
+  border: 2px solid var(--pink);
+}
+.jinxo-link:hover { background: var(--pink-light); }
+.jinxo-buy:active { transform: scale(.97); }
+.jinxo-buy:focus-visible,
+.jinxo-link:focus-visible { outline: 3px solid var(--blue-stripe); outline-offset: 3px; }
+.jinxo-credits {
+  margin-top: 1.25rem;
+  font-size: .78rem; font-weight: 500; line-height: 1.5;
+  color: var(--text-mid); opacity: .9;
+}
+
 /* ── FOOTER ───────────────────────────────────────── */
 footer {
   background: var(--pink); color: var(--white);
