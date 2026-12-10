@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="OJinx Topic Card Generator – Generate topic cards for the social prediction board game where players guess how others think. For ages 10+, 3+ players." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="OJinx Topic Card Generator – Generate topic cards for JinxO, the social prediction board game where players guess how others think. For ages 10+, 3+ players." />
   <meta name="theme-color" content="#B5004A" />
   <meta property="og:title" content="OJinx – Topic Card Generator" />
   <meta property="og:description" content="Generate topic cards for OJinx, the social prediction board game. Match how others think to score!" />
@@ -20,185 +20,186 @@
   <!-- ARIA live region for screen readers -->
   <div aria-live="polite" aria-atomic="true" class="sr-only" id="live-region"></div>
 
-  <!-- ── HEADER ───────────────────────────────── -->
-  <header role="banner">
-    <!-- Decorative background cards -->
-    <div class="deco-bg" aria-hidden="true">
-      <div class="deco-card p" style="top:10%;left:1%;transform:rotate(-16deg)">Things you plan</div>
-      <div class="deco-card y" style="top:7%;left:20%;transform:rotate(11deg)">Best pizza toppings</div>
-      <div class="deco-card p" style="top:54%;left:3%;transform:rotate(7deg)">Fantasy book series</div>
-      <div class="deco-card y" style="top:60%;left:21%;transform:rotate(-9deg)">Worst gifts</div>
-      <div class="deco-card p" style="top:9%;right:2%;transform:rotate(14deg)">Ways to cook eggs</div>
-      <div class="deco-card y" style="top:52%;right:4%;transform:rotate(-11deg)">Things at a beach</div>
-      <div class="deco-card p" style="top:22%;right:17%;transform:rotate(4deg)">Guilty pleasures</div>
-    </div>
+  <div class="app-shell">
 
+    <!-- ── HEADER ───────────────────────────────── -->
+    <header role="banner">
+      <button class="icon-btn" id="btn-settings" type="button"
+              aria-label="Open settings" aria-haspopup="dialog"
+              aria-expanded="false" aria-controls="settings-sheet">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"
+             fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
 
+      <h1 class="logo" aria-label="OJinx">O<span class="o">Jinx</span></h1>
+      <p class="tagline" id="tagline">Guess how others think · Match to score · Jinx to win big</p>
+    </header>
 
-    <!-- Logo -->
-    <h1 class="logo" aria-label="OJinx">O<span class="o">Jinx</span></h1>
-    <p class="tagline" id="tagline">Guess how others think · Match to score · Jinx to win big</p>
-  </header>
+    <!-- ── MAIN ─────────────────────────────────── -->
+    <main id="main-content">
 
-  <!-- ── MAIN ─────────────────────────────────── -->
-  <main id="main-content">
+      <!-- GENERATOR -->
+      <section class="generator" id="generator" aria-labelledby="gen-heading">
+        <h2 id="gen-heading" class="sr-only">Topic Card Generator</h2>
 
-    <!-- GENERATOR -->
-    <section class="generator" id="generator" aria-labelledby="gen-heading">
-      <h2 id="gen-heading" class="sr-only">Topic Card Generator</h2>
+        <!-- Swipeable / flippable card -->
+        <div class="card-zone" id="card-zone" role="group" aria-label="Topic card">
+          <div class="card-motion" id="card-motion">
+            <div class="card-flipper" id="card-flipper">
 
-      <!-- Card -->
-      <div class="card-scene" role="img" aria-label="Topic card" id="card-scene-wrap">
-        <div class="card-flipper" id="card-flipper">
-          <article class="topic-card pink" id="topic-card">
-            <!-- Teal stripes via CSS ::before / ::after -->
-            <!-- Blue inner stripes -->
-            <span class="stripe-blue top"    aria-hidden="true"></span>
-            <span class="stripe-blue bottom" aria-hidden="true"></span>
+              <!-- FRONT -->
+              <article class="topic-card card-face card-front pink" id="topic-card">
+                <span class="stripe-blue top"    aria-hidden="true"></span>
+                <span class="stripe-blue bottom" aria-hidden="true"></span>
 
-            <!-- Difficulty badge -->
-            <span class="card-badge" id="card-badge" aria-hidden="true">🌶 Hard</span>
+                <span class="card-badge" id="card-badge" aria-hidden="true">🌶 Hard</span>
 
-            <!-- Topic text in skewed strip -->
-            <div class="card-topic-wrap">
-              <div class="card-topic-inner">
-                <p class="card-topic" id="card-topic-text">Loading…</p>
-              </div>
+                <div class="card-topic-wrap">
+                  <div class="card-topic-inner">
+                    <p class="card-topic" id="card-topic-text">Loading…</p>
+                  </div>
+                </div>
+
+                <span class="card-num" aria-hidden="true" id="card-num">#1</span>
+              </article>
+
+              <!-- BACK (revealed by swiping up) -->
+              <article class="topic-card card-face card-back pink" id="card-back" aria-hidden="true">
+                <span class="stripe-blue top"    aria-hidden="true"></span>
+                <span class="stripe-blue bottom" aria-hidden="true"></span>
+
+                <span class="card-badge" id="card-back-badge" aria-hidden="true">🌶 Hard</span>
+
+                <div class="card-back-inner">
+                  <p class="back-kicker" id="back-kicker">How to play</p>
+                  <p class="back-hint" id="back-hint">
+                    Match the group to score — match exactly one player for a JinxO bonus.
+                  </p>
+                  <ul class="back-gestures" id="back-gestures" aria-label="Gestures"></ul>
+                </div>
+
+                <span class="card-num" aria-hidden="true" id="card-back-num">#1</span>
+              </article>
+
             </div>
-
-            <!-- Card number -->
-            <span class="card-num" aria-hidden="true" id="card-num">#1</span>
-          </article>
-        </div>
-      </div>
-
-      <!-- Controls -->
-      <div class="controls">
-        <button class="btn-generate" id="btn-generate" aria-label="Generate a new topic card">
-          <span aria-hidden="true">✦</span> New Topic Card
-        </button>
-
-        <!-- Difficulty selector -->
-        <div class="diff-toggle-row" role="group" aria-label="Difficulty preference">
-          <span class="diff-label" id="diff-label">Difficulty:</span>
-          <div class="toggle-group" aria-labelledby="diff-label">
-            <button class="toggle-btn" id="btn-pink"   aria-pressed="false">Hard</button>
-            <button class="toggle-btn" id="btn-yellow" aria-pressed="false">Easy</button>
-            <button class="toggle-btn" id="btn-random" aria-pressed="false">Mix</button>
           </div>
         </div>
 
-        <!-- Card counter -->
-        <p class="card-counter" aria-live="polite">
-          Card <span id="shown-count">1</span> of <span id="total-count">1000</span>
+        <p class="stage-hint" id="stage-hint">
+          Swipe right for a new card · left for the previous one · up to flip
         </p>
 
-        <!-- Legend -->
-        <div class="legend" role="list" aria-label="Difficulty legend">
-          <div class="legend-item pink" role="listitem">
-            <span class="legend-dot pink" aria-hidden="true"></span>
-            <span>Pink = Harder</span>
-          </div>
-          <div class="legend-item yellow" role="listitem">
-            <span class="legend-dot yellow" aria-hidden="true"></span>
-            <span>Yellow = Easier</span>
-          </div>
+        <button class="btn-generate" id="btn-generate" type="button" aria-label="Generate a new topic card">
+          <span aria-hidden="true">✦</span> New Topic Card
+        </button>
+      </section>
+
+      <!-- JINXO INFO -->
+      <section class="jinxo-section" aria-labelledby="jinxo-title">
+        <div class="jinxo-heading">
+          <span class="jinxo-kicker" id="jinxo-kicker">The game behind OJinx</span>
+          <h2 id="jinxo-title">JinxO</h2>
+          <p class="jinxo-sub" id="jinxo-sub">Time to Sync or Sink</p>
         </div>
 
-        <!-- Language toggle -->
-        <nav class="lang-toggle" aria-label="Language selector" id="lang-nav">
-          <button class="lang-btn active" id="btn-lang-en" lang="en" aria-pressed="true">EN</button>
-          <button class="lang-btn"        id="btn-lang-id" lang="id" aria-pressed="false">ID</button>
+        <p class="jinxo-desc" id="jinxo-desc">
+          JinxO is a competitive word-association party game. Write answers that match the group to score — match exactly one other player for a JinxO bonus. This generator is a free companion for drawing extra topic cards.
+        </p>
+
+        <ul class="jinxo-specs" role="list" aria-label="JinxO game details">
+          <li>
+            <span class="spec-value">4–7</span>
+            <span class="spec-label" id="jinxo-players-label">Players</span>
+          </li>
+          <li>
+            <span class="spec-value">10+</span>
+            <span class="spec-label" id="jinxo-age-label">Ages</span>
+          </li>
+          <li>
+            <span class="spec-value">30–45</span>
+            <span class="spec-label" id="jinxo-time-label">Play time</span>
+          </li>
+        </ul>
+
+        <div class="jinxo-actions">
+          <a class="jinxo-buy" id="jinxo-buy" href="https://tabletoys.id/store/detail/1004" target="_blank" rel="noopener">
+            Buy JinxO
+          </a>
+          <a class="jinxo-link" id="jinxo-retailers" href="https://games.tabletoys.id/retailers" target="_blank" rel="noopener">
+            Find a retailer
+          </a>
+        </div>
+
+        <p class="jinxo-credits" id="jinxo-credits">
+          Designed by Martin Ang · Published by Tabletoys Games · Art by UNTAI Studio
+        </p>
+      </section>
+
+    </main>
+
+    <!-- ── FOOTER ───────────────────────────────── -->
+    <footer role="contentinfo">
+      <p>OJinx · The Social Prediction Game · Ages 10+ · 3+ Players</p>
+    </footer>
+
+  </div>
+
+  <!-- ── SETTINGS BOTTOM SHEET ───────────────────── -->
+  <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+
+  <section class="sheet" id="settings-sheet" role="dialog" aria-modal="true"
+           aria-labelledby="settings-title" aria-hidden="true" tabindex="-1" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+
+    <div class="sheet-head">
+      <h2 id="settings-title">Settings</h2>
+      <button class="sheet-close" id="btn-close-settings" type="button" aria-label="Close settings">✕</button>
+    </div>
+
+    <div class="sheet-body">
+
+      <div class="setting-block">
+        <p class="setting-label" id="diff-label">Difficulty</p>
+        <div class="segmented" role="group" aria-labelledby="diff-label">
+          <button class="seg-btn" id="btn-pink"   type="button" aria-pressed="false">Hard</button>
+          <button class="seg-btn" id="btn-yellow" type="button" aria-pressed="false">Easy</button>
+          <button class="seg-btn" id="btn-random" type="button" aria-pressed="false">Mix</button>
+        </div>
+        <p class="setting-note" id="diff-note">Pink = harder · Yellow = easier</p>
+      </div>
+
+      <div class="setting-block">
+        <p class="setting-label" id="lang-label">Language</p>
+        <nav class="segmented" aria-labelledby="lang-label" id="lang-nav">
+          <button class="seg-btn lang-btn active" id="btn-lang-en" type="button" lang="en" aria-pressed="true">EN</button>
+          <button class="seg-btn lang-btn"        id="btn-lang-id" type="button" lang="id" aria-pressed="false">ID</button>
         </nav>
       </div>
-    </section>
 
-    <!-- HOW TO PLAY (Hidden by request) -->
-    <section class="how-section" aria-labelledby="how-heading" style="display: none;">
-      <h2 id="how-title">🃏 How to Play OJinx</h2>
-      <ol class="steps" aria-label="Game steps">
-        <li class="step">
-          <span class="step-num" aria-hidden="true">1</span>
-          <p class="step-text"><strong>Draw a topic card.</strong> Read the category aloud to all players.</p>
-        </li>
-        <li class="step">
-          <span class="step-num" aria-hidden="true">2</span>
-          <p class="step-text"><strong>Write 3 answers</strong> on your personal board — secretly!</p>
-        </li>
-        <li class="step">
-          <span class="step-num" aria-hidden="true">3</span>
-          <p class="step-text"><strong>Reveal together.</strong> Compare your answers with everyone else.</p>
-        </li>
-        <li class="step">
-          <span class="step-num" aria-hidden="true">4</span>
-          <p class="step-text"><strong>Match = points.</strong> Match at least one other player to score.</p>
-        </li>
-        <li class="step">
-          <span class="step-num" aria-hidden="true">5</span>
-          <p class="step-text"><strong>Jinx bonus!</strong> Match exactly one person for a Jinx &amp; bonus points.</p>
-        </li>
-        <li class="step">
-          <span class="step-num" aria-hidden="true">6</span>
-          <p class="step-text"><strong>Most points wins</strong> after all cards are played. Good luck!</p>
-        </li>
-      </ol>
-
-      <div class="chips" role="list" aria-label="Game details">
-        <div class="chip" role="listitem" id="chip1">👥 3+ Players</div>
-        <div class="chip" role="listitem" id="chip2">🎂 Ages 10+</div>
-        <div class="chip" role="listitem" id="chip3">⏱ 30–45 min</div>
-        <div class="chip" role="listitem" id="chip4">🃏 200 Topic Cards</div>
-        <div class="chip" role="listitem" id="chip5">📋 7 Boards &amp; Markers</div>
-      </div>
-    </section>
-
-    <!-- JINXO INFO -->
-    <section class="jinxo-section" aria-labelledby="jinxo-title">
-      <div class="jinxo-heading">
-        <span class="jinxo-kicker" id="jinxo-kicker">The game behind OJinx</span>
-        <h2 id="jinxo-title">JinxO</h2>
-        <p class="jinxo-sub" id="jinxo-sub">Time to Sync or Sink</p>
+      <div class="setting-block">
+        <p class="setting-label" id="gestures-label">Gestures</p>
+        <ul class="gesture-list" aria-labelledby="gestures-label">
+          <li><span class="gesture-icon" aria-hidden="true">→</span><span id="gesture-next"></span></li>
+          <li><span class="gesture-icon" aria-hidden="true">←</span><span id="gesture-prev"></span></li>
+          <li><span class="gesture-icon" aria-hidden="true">↑</span><span id="gesture-flip"></span></li>
+          <li><span class="gesture-icon" aria-hidden="true">↓</span><span id="gesture-unflip"></span></li>
+          <li><span class="gesture-icon" aria-hidden="true">⇄</span><span id="gesture-shake"></span></li>
+        </ul>
       </div>
 
-      <p class="jinxo-desc" id="jinxo-desc">
-        JinxO is a competitive word-association party game. Write answers that match the group to score — match exactly one other player for a JinxO bonus. This generator is a free companion for drawing extra topic cards.
-      </p>
-
-      <ul class="jinxo-specs" role="list" aria-label="JinxO game details">
-        <li>
-          <span class="spec-value">4–7</span>
-          <span class="spec-label" id="jinxo-players-label">Players</span>
-        </li>
-        <li>
-          <span class="spec-value">10+</span>
-          <span class="spec-label" id="jinxo-age-label">Ages</span>
-        </li>
-        <li>
-          <span class="spec-value">30–45</span>
-          <span class="spec-label" id="jinxo-time-label">Play time</span>
-        </li>
-      </ul>
-
-      <div class="jinxo-actions">
-        <a class="jinxo-buy" id="jinxo-buy" href="https://tabletoys.id/store/detail/1004" target="_blank" rel="noopener">
-          Buy JinxO
-        </a>
-        <a class="jinxo-link" id="jinxo-retailers" href="https://games.tabletoys.id/retailers" target="_blank" rel="noopener">
-          Find a retailer
-        </a>
+      <div class="setting-block">
+        <button class="shake-btn" id="btn-shake-toggle" type="button" aria-pressed="false">
+          Enable shake for random topics
+        </button>
+        <p class="setting-note" id="shake-note"></p>
       </div>
 
-      <p class="jinxo-credits" id="jinxo-credits">
-        Designed by Martin Ang · Published by Tabletoys Games · Art by UNTAI Studio
-      </p>
-    </section>
-
-  </main>
-
-  <!-- ── FOOTER ───────────────────────────────── -->
-  <footer role="contentinfo">
-    <p>OJinx · The Social Prediction Game · Ages 10+ · 3+ Players</p>
-  </footer>
+    </div>
+  </section>
 
   <script type="module" src="/src/main.js"></script>
 </body>

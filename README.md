@@ -1,6 +1,6 @@
 # OJinx — Topic Card Generator
 
-A free companion web app for **JinxO**, the competitive word-association party game by **Tabletoys Games**. OJinx draws random topic cards on screen so you can play JinxO without the physical card deck — in English or Indonesian, with easy and hard difficulty levels.
+A free, mobile-first companion web app for **JinxO**, the competitive word-association party game by **Tabletoys Games**. OJinx draws random topic cards on screen so you can play JinxO without the physical card deck — in English or Indonesian, with easy and hard difficulty levels.
 
 **Live demo:** https://ojinx.vercel.app/
 
@@ -9,10 +9,14 @@ A free companion web app for **JinxO**, the competitive word-association party g
 ## What it does
 
 - Draws a random topic card from a pool of 900+ prompts per language.
-- Two difficulty levels: **Easy** (yellow) and **Hard** (pink), plus a mixed mode.
+- Two difficulty levels: **Hard** (pink) and **Easy** (yellow), plus a mixed mode.
 - Full English and Indonesian translations, switchable on the fly.
 - No repeated cards until the current deck is exhausted.
-- Keyboard support (`Space` / `Enter` to draw) and screen-reader announcements.
+- Mobile-first layout with the card centred on screen and a swipeable 3D flip.
+- Settings live in a bottom sheet: difficulty, language, gestures, and shake-to-random.
+- Swipe left to review the previous card, swipe right for a new one, swipe up/down to flip.
+- Shake your phone for a random card (with an iOS motion-permission prompt).
+- Keyboard support (`←` / `→` navigate, `↑` / `↓` flip, `Space` / `Enter` draw) and screen-reader announcements.
 
 ---
 
@@ -23,7 +27,8 @@ A free companion web app for **JinxO**, the competitive word-association party g
 | Build tool | [Vite 5](https://vitejs.dev/) |
 | Language | Vanilla JavaScript (ES modules) |
 | Markup | HTML5 |
-| Styling | Plain CSS (custom properties, responsive, reduced-motion support) |
+| Styling | Plain CSS (custom properties, 3D transforms, responsive, reduced-motion support) |
+| Interaction | Pointer events (swipe), DeviceMotion (shake), Web Animations via CSS |
 | Hosting | [Vercel](https://vercel.com/) |
 | Runtime dependencies | None |
 
@@ -60,10 +65,29 @@ The repo includes `vercel.json`, so importing the project into Vercel is enough.
 
 ### Playing
 
-1. Open the app and pick a language (EN / ID).
-2. Choose **Easy**, **Hard**, or **Mix**.
-3. Press **New Topic Card** (or `Space` / `Enter`).
-4. Read the category aloud and play the round using your JinxO boards.
+1. Open the app — the card sits in the middle of the screen.
+2. Tap the gear to open the **settings bottom sheet**.
+3. Choose **Hard** (pink), **Easy** (yellow), or **Mix**, then pick **EN** or **ID**.
+4. Close the sheet and play: swipe right for a new card, left for the previous one, up to flip.
+5. Shake your phone for a random card (enable it once in settings).
+6. Read the category aloud and play the round using your JinxO boards.
+
+### Gestures & settings
+
+| Action | Result |
+| --- | --- |
+| Swipe **right** | New question |
+| Swipe **left** | Previous question |
+| Swipe **up** | Flip the card to see the back |
+| Swipe **down** | Flip back to the front |
+| **Shake** the phone | Random question |
+| `←` / `→` keys | Previous / new question |
+| `↑` / `↓` keys | Flip / unflip |
+| `Space` / `Enter` | New question |
+
+Swiping up or down only flips the card — the question stays the same. The settings sheet also shows this gesture list in the selected language.
+
+On iOS, shake requires permission: open settings and tap **Enable shake for random topics**. On Android the setting can be turned on directly (the page must be served over HTTPS, or `localhost` during development).
 
 ---
 

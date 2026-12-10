@@ -4,98 +4,114 @@ import { topics as topicsID } from './topics-id.js';
 
 /* ── STATE ───────────────────────────────────────── */
 let lang       = localStorage.getItem('ojinx-lang') || 'en';
-let colorMode  = 'random'; // 'pink' | 'yellow' | 'random'
+let colorMode  = localStorage.getItem('ojinx-color') || 'random';
 let usedEasy   = [];
 let usedHard   = [];
-let shownCount = 0;
+let history    = [];
+let historyIndex = -1;
+let cardSeq    = 0;
+let isFlipped  = false;
+let isSheetOpen = false;
+let shakeEnabled = false;
+let shakeNoteKey = null;
+let lastShakeAt = 0;
+let lastAcc     = null;
+
+const shakeSupported = typeof window !== 'undefined' && 'DeviceMotionEvent' in window;
+const $ = (id) => document.getElementById(id);
+
+/* Size the first screen so the card stays centred without the info section peeking */
+function syncHeaderHeight() {
+  const header = document.querySelector('header');
+  if (!header) return;
+  document.documentElement.style.setProperty('--header-h', `${header.offsetHeight}px`);
+}
+window.addEventListener('resize', syncHeaderHeight);
+window.addEventListener('orientationchange', syncHeaderHeight);
 
 /* ── UI STRINGS ──────────────────────────────────── */
 const UI = {
   en: {
-    tagline:       'Guess how others think · Match to score · Jinx to win big',
-    genBtn:        '✦ New Topic Card',
-    diffLabel:     'Difficulty:',
-    pink:          'Hard',
-    yellow:        'Easy',
-    random:        'Mix',
-    hardBadge:     '🌶 Hard',
-    easyBadge:     '⭐ Easy',
-    cardOf:        'Card',
-    of:            'of',
-    howTitle:      '🃏 How to Play OJinx',
-    step1t:        'Draw a topic card.',
-    step1:         'Read the category aloud to all players.',
-    step2t:        'Write 3 answers',
-    step2:         'on your personal board — secretly!',
-    step3t:        'Reveal together.',
-    step3:         'Compare your answers with everyone else.',
-    step4t:        'Match = points.',
-    step4:         'Match at least one other player to score.',
-    step5t:        'Jinx bonus!',
-    step5:         'Match exactly one person for a Jinx & bonus points.',
-    step6t:        'Most points wins',
-    step6:         'after all cards are played. Good luck!',
-    chip1: '👥 3+ Players', chip2: '🎂 Ages 10+', chip3: '⏱ 30–45 min',
-    chip4: '🃏 200 Topic Cards', chip5: '📋 7 Boards & Markers',
-    legendHard:    'Pink = Harder', legendEasy:    'Yellow = Easier',
-    footer:        'OJinx · The Social Prediction Game · Ages 10+ · 3+ Players',
-    ariaCard:      'Topic card',
-    ariaNew:       'Generate a new topic card',
-    ariaLang:      'Language selector',
-    ariaDiff:      'Difficulty preference',
-    announceNew:   'New topic card:',
-    jinxoKicker:   'The game behind OJinx',
-    jinxoSub:      'Time to Sync or Sink',
-    jinxoDesc:     'JinxO is a competitive word-association party game. Write answers that match the group to score — match exactly one other player for a JinxO bonus. This generator is a free companion for drawing extra topic cards.',
-    jinxoPlayers:  'Players',
-    jinxoAge:      'Ages',
-    jinxoTime:     'Play time',
-    jinxoBuy:      'Buy JinxO',
-    jinxoRetailers:'Find a retailer',
-    jinxoCredits:  'Designed by Martin Ang · Published by Tabletoys Games · Art by UNTAI Studio',
+    tagline:        'Guess how others think · Match to score · Jinx to win big',
+    genBtn:         'New Topic Card',
+    settingsTitle:  'Settings',
+    settingsClose:  'Close settings',
+    diffLabel:      'Difficulty',
+    diffNote:       'Pink = harder · Yellow = easier',
+    langLabel:      'Language',
+    gesturesTitle:  'Gestures',
+    pink:           'Hard',
+    yellow:         'Easy',
+    random:         'Mix',
+    hardBadge:      '🌶 Hard',
+    easyBadge:      '⭐ Easy',
+    backKicker:     'How to play',
+    backHint:       'Match the group to score. Match exactly one other player for a JinxO bonus.',
+    stageHint:      'Swipe right for a new card · left for the previous one · up to flip',
+    gestureNext:    'Swipe right — new topic',
+    gesturePrev:    'Swipe left — previous topic',
+    gestureFlip:    'Swipe up — see the back of the card',
+    gestureUnflip:  'Swipe down — return to the front',
+    gestureShake:   'Shake your phone — random topic',
+    shakeEnable:    'Enable shake for random topics',
+    shakeOn:        'Shake for random: On',
+    shakeUnsupported: 'Motion sensor is not available on this device.',
+    shakeDenied:    'Motion permission denied. Allow it in your browser settings.',
+    footer:         'OJinx · The Social Prediction Game · Ages 10+ · 3+ Players',
+    ariaCard:       'Topic card',
+    ariaNew:        'Generate a new topic card',
+    ariaSettings:   'Open settings',
+    announceNew:    'New topic card:',
+    jinxoKicker:    'The game behind OJinx',
+    jinxoSub:       'Time to Sync or Sink',
+    jinxoDesc:      'JinxO is a competitive word-association party game. Write answers that match the group to score — match exactly one other player for a JinxO bonus. This generator is a free companion for drawing extra topic cards.',
+    jinxoPlayers:   'Players',
+    jinxoAge:       'Ages',
+    jinxoTime:      'Play time',
+    jinxoBuy:       'Buy JinxO',
+    jinxoRetailers: 'Find a retailer',
+    jinxoCredits:   'Designed by Martin Ang · Published by Tabletoys Games · Art by UNTAI Studio',
   },
   id: {
-    tagline:       'Tebak pikiran orang lain · Cocok untuk poin · Jinx untuk menang besar',
-    genBtn:        '✦ Kartu Topik Baru',
-    diffLabel:     'Tingkat:',
-    pink:          'Susah',
-    yellow:        'Mudah',
-    random:        'Acak',
-    hardBadge:     '🌶 Susah',
-    easyBadge:     '⭐ Mudah',
-    cardOf:        'Kartu',
-    of:            'dari',
-    howTitle:      '🃏 Cara Main OJinx',
-    step1t:        'Ambil kartu topik.',
-    step1:         'Bacakan kategori dengan keras kepada semua pemain.',
-    step2t:        'Tulis 3 jawaban',
-    step2:         'di papan pribadimu — secara rahasia!',
-    step3t:        'Ungkap bersama.',
-    step3:         'Bandingkan jawabanmu dengan semua orang.',
-    step4t:        'Cocok = poin.',
-    step4:         'Cocok dengan minimal satu pemain lain untuk mendapat poin.',
-    step5t:        'Bonus Jinx!',
-    step5:         'Cocok dengan tepat satu orang untuk Jinx & poin bonus.',
-    step6t:        'Poin terbanyak menang',
-    step6:         'setelah semua kartu dimainkan. Semoga beruntung!',
-    chip1: '👥 3+ Pemain', chip2: '🎂 Usia 10+', chip3: '⏱ 30–45 menit',
-    chip4: '🃏 200 Kartu Topik', chip5: '📋 7 Papan & Spidol',
-    legendHard:    'Pink = Lebih Susah', legendEasy:    'Kuning = Lebih Mudah',
-    footer:        'OJinx · Permainan Prediksi Sosial · Usia 10+ · 3+ Pemain',
-    ariaCard:      'Kartu topik',
-    ariaNew:       'Buat kartu topik baru',
-    ariaLang:      'Pemilih bahasa',
-    ariaDiff:      'Preferensi tingkat kesulitan',
-    announceNew:   'Kartu topik baru:',
-    jinxoKicker:   'Game di balik OJinx',
-    jinxoSub:      'Time to Sync or Sink',
-    jinxoDesc:     'JinxO adalah game pesta asosiasi kata yang kompetitif. Tulis jawaban yang cocok dengan grup untuk mendapat poin — cocok dengan tepat satu pemain lain untuk bonus JinxO. Generator ini adalah pendamping gratis untuk menarik kartu topik tambahan.',
-    jinxoPlayers:  'Pemain',
-    jinxoAge:      'Usia',
-    jinxoTime:     'Durasi',
-    jinxoBuy:      'Beli JinxO',
-    jinxoRetailers:'Cari retailer',
-    jinxoCredits:  'Dirancang oleh Martin Ang · Diterbitkan oleh Tabletoys Games · Ilustrasi oleh UNTAI Studio',
+    tagline:        'Tebak pikiran orang lain · Cocok untuk poin · Jinx untuk menang besar',
+    genBtn:         'Kartu Topik Baru',
+    settingsTitle:  'Pengaturan',
+    settingsClose:  'Tutup pengaturan',
+    diffLabel:      'Tingkat',
+    diffNote:       'Pink = lebih susah · Kuning = lebih mudah',
+    langLabel:      'Bahasa',
+    gesturesTitle:  'Cara main',
+    pink:           'Susah',
+    yellow:         'Mudah',
+    random:         'Acak',
+    hardBadge:      '🌶 Susah',
+    easyBadge:      '⭐ Mudah',
+    backKicker:     'Cara main',
+    backHint:       'Cocokkan jawaban dengan grup untuk dapat poin. Cocok dengan tepat satu pemain lain untuk bonus JinxO.',
+    stageHint:      'Geser kanan untuk kartu baru · kiri untuk sebelumnya · atas untuk membalik',
+    gestureNext:    'Geser ke kanan — topik baru',
+    gesturePrev:    'Geser ke kiri — topik sebelumnya',
+    gestureFlip:    'Geser ke atas — lihat balik kartu',
+    gestureUnflip:  'Geser ke bawah — kembali ke depan',
+    gestureShake:   'Goyangkan HP — topik acak',
+    shakeEnable:    'Aktifkan goyang untuk topik acak',
+    shakeOn:        'Goyang untuk acak: Aktif',
+    shakeUnsupported: 'Sensor gerak tidak tersedia di perangkat ini.',
+    shakeDenied:    'Izin sensor gerak ditolak. Aktifkan lewat pengaturan browser.',
+    footer:         'OJinx · Permainan Prediksi Sosial · Usia 10+ · 3+ Pemain',
+    ariaCard:       'Kartu topik',
+    ariaNew:        'Buat kartu topik baru',
+    ariaSettings:   'Buka pengaturan',
+    announceNew:    'Kartu topik baru:',
+    jinxoKicker:    'Game di balik OJinx',
+    jinxoSub:       'Time to Sync or Sink',
+    jinxoDesc:      'JinxO adalah game pesta asosiasi kata yang kompetitif. Tulis jawaban yang cocok dengan grup untuk mendapat poin — cocok dengan tepat satu pemain lain untuk bonus JinxO. Generator ini adalah pendamping gratis untuk menarik kartu topik tambahan.',
+    jinxoPlayers:   'Pemain',
+    jinxoAge:       'Usia',
+    jinxoTime:      'Durasi',
+    jinxoBuy:       'Beli JinxO',
+    jinxoRetailers: 'Cari retailer',
+    jinxoCredits:   'Dirancang oleh Martin Ang · Diterbitkan oleh Tabletoys Games · Ilustrasi oleh UNTAI Studio',
   },
 };
 
@@ -104,25 +120,20 @@ function currentTopics() {
   return lang === 'en' ? topicsEN : topicsID;
 }
 
-function totalCount() {
-  const t = currentTopics();
-  return t.easy.length + t.hard.length;
+function resolveColor() {
+  if (colorMode === 'random') return Math.random() < 0.5 ? 'pink' : 'yellow';
+  return colorMode;
 }
 
 function pickFrom(arr, used) {
   if (used.length >= arr.length) used.length = 0;
-  const available = arr.reduce((acc, _, i) => {
-    if (!used.includes(i)) acc.push(i);
-    return acc;
-  }, []);
+  const available = [];
+  for (let i = 0; i < arr.length; i++) {
+    if (!used.includes(i)) available.push(i);
+  }
   const idx = available[Math.floor(Math.random() * available.length)];
   used.push(idx);
   return arr[idx];
-}
-
-function resolveColor() {
-  if (colorMode === 'random') return Math.random() < 0.5 ? 'pink' : 'yellow';
-  return colorMode;
 }
 
 /* ── RENDER UI TEXT ──────────────────────────────── */
@@ -130,153 +141,406 @@ function applyUIStrings() {
   const t = UI[lang];
   document.documentElement.lang = lang;
 
-  // Header
-  document.querySelector('.tagline').textContent = t.tagline;
-  document.getElementById('btn-lang-en').setAttribute('aria-label', 'Switch to English');
-  document.getElementById('btn-lang-id').setAttribute('aria-label', 'Ganti ke Bahasa Indonesia');
-  document.getElementById('btn-lang-en').classList.toggle('active', lang === 'en');
-  document.getElementById('btn-lang-id').classList.toggle('active', lang === 'id');
+  $('tagline').textContent = t.tagline;
+  $('btn-generate').innerHTML = `<span aria-hidden="true">✦</span> ${t.genBtn}`;
+  $('btn-generate').setAttribute('aria-label', t.ariaNew);
+  $('btn-settings').setAttribute('aria-label', t.ariaSettings);
 
-  // Controls
-  document.getElementById('btn-generate').innerHTML = `<span aria-hidden="true">✦</span> ${t.genBtn.replace('✦ ', '')}`;
-  document.getElementById('btn-generate').setAttribute('aria-label', t.ariaNew);
-  document.querySelector('.diff-label').textContent = t.diffLabel;
-  document.getElementById('btn-pink').textContent   = t.pink;
-  document.getElementById('btn-yellow').textContent = t.yellow;
-  document.getElementById('btn-random').textContent = t.random;
-  document.querySelector('.diff-toggle-row').setAttribute('aria-label', t.ariaDiff);
-  document.getElementById('total-count').textContent = totalCount();
+  // Settings sheet
+  $('settings-title').textContent = t.settingsTitle;
+  $('btn-close-settings').setAttribute('aria-label', t.settingsClose);
+  $('diff-label').textContent = t.diffLabel;
+  $('diff-note').textContent = t.diffNote;
+  $('btn-pink').textContent = t.pink;
+  $('btn-yellow').textContent = t.yellow;
+  $('btn-random').textContent = t.random;
+  $('lang-label').textContent = t.langLabel;
+  $('gestures-label').textContent = t.gesturesTitle;
+  $('gesture-next').textContent = t.gestureNext;
+  $('gesture-prev').textContent = t.gesturePrev;
+  $('gesture-flip').textContent = t.gestureFlip;
+  $('gesture-unflip').textContent = t.gestureUnflip;
+  $('gesture-shake').textContent = t.gestureShake;
 
-  // Legend
-  document.querySelector('.legend-item.pink span:last-child').textContent = t.legendHard;
-  document.querySelector('.legend-item.yellow span:last-child').textContent = t.legendEasy;
+  // Card back
+  $('back-kicker').textContent = t.backKicker;
+  $('back-hint').textContent = t.backHint;
+  $('back-gestures').setAttribute('aria-label', t.gesturesTitle);
+  $('back-gestures').innerHTML = [
+    t.gestureNext, t.gesturePrev, t.gestureFlip, t.gestureShake,
+  ].map((line) => `<li>${line}</li>`).join('');
 
-  // Card badge
-  const card = document.getElementById('topic-card');
-  const isPink = card.classList.contains('pink');
-  document.getElementById('card-badge').textContent = isPink ? t.hardBadge : t.easyBadge;
+  // Stage hint
+  $('stage-hint').textContent = t.stageHint;
 
-  // How to play
-  document.getElementById('how-title').textContent = t.howTitle;
-  const steps = [
-    [t.step1t, t.step1], [t.step2t, t.step2], [t.step3t, t.step3],
-    [t.step4t, t.step4], [t.step5t, t.step5], [t.step6t, t.step6],
-  ];
-  document.querySelectorAll('.step-text').forEach((el, i) => {
-    el.innerHTML = `<strong>${steps[i][0]}</strong> ${steps[i][1]}`;
+  // Language toggle
+  [['en', 'btn-lang-en'], ['id', 'btn-lang-id']].forEach(([code, id]) => {
+    const btn = $(id);
+    btn.classList.toggle('active', lang === code);
+    btn.setAttribute('aria-pressed', String(lang === code));
   });
-  const chips = ['chip1','chip2','chip3','chip4','chip5'];
-  chips.forEach(c => {
-    document.getElementById(c).textContent = t[c];
-  });
+
+  updateDiffButtons();
+  updateShakeButton();
 
   // JinxO info section
-  document.getElementById('jinxo-kicker').textContent  = t.jinxoKicker;
-  document.getElementById('jinxo-sub').textContent     = t.jinxoSub;
-  document.getElementById('jinxo-desc').textContent    = t.jinxoDesc;
-  document.getElementById('jinxo-players-label').textContent = t.jinxoPlayers;
-  document.getElementById('jinxo-age-label').textContent     = t.jinxoAge;
-  document.getElementById('jinxo-time-label').textContent    = t.jinxoTime;
-  document.getElementById('jinxo-buy').textContent       = t.jinxoBuy;
-  document.getElementById('jinxo-retailers').textContent = t.jinxoRetailers;
-  document.getElementById('jinxo-credits').textContent   = t.jinxoCredits;
+  $('jinxo-kicker').textContent = t.jinxoKicker;
+  $('jinxo-sub').textContent = t.jinxoSub;
+  $('jinxo-desc').textContent = t.jinxoDesc;
+  $('jinxo-players-label').textContent = t.jinxoPlayers;
+  $('jinxo-age-label').textContent = t.jinxoAge;
+  $('jinxo-time-label').textContent = t.jinxoTime;
+  $('jinxo-buy').textContent = t.jinxoBuy;
+  $('jinxo-retailers').textContent = t.jinxoRetailers;
+  $('jinxo-credits').textContent = t.jinxoCredits;
 
   // Footer
   document.querySelector('footer p').textContent = t.footer;
 }
 
-/* ── CARD GENERATION ─────────────────────────────── */
-function generateCard() {
-  const flipper = document.getElementById('card-flipper');
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (!reduced) {
-    flipper.classList.add('flipping');
-    setTimeout(applyNewCard, 120);
-    setTimeout(() => flipper.classList.remove('flipping'), 250);
-  } else {
-    applyNewCard();
-  }
-}
-
-function applyNewCard() {
-  const t = UI[lang];
+/* ── CARD RENDERING ──────────────────────────────── */
+function drawNew(anim = 'next') {
   const color = resolveColor();
   const topics = currentTopics();
   const text = color === 'pink'
     ? pickFrom(topics.hard, usedHard)
     : pickFrom(topics.easy, usedEasy);
 
-  shownCount++;
+  cardSeq++;
+  history = history.slice(0, historyIndex + 1);
+  history.push({ text, color, num: cardSeq });
+  historyIndex = history.length - 1;
 
-  const card    = document.getElementById('topic-card');
-  const textEl  = document.getElementById('card-topic-text');
-  const badgeEl = document.getElementById('card-badge');
-  const numEl   = document.getElementById('card-num');
-  const liveEl  = document.getElementById('live-region');
-  const countEl = document.getElementById('shown-count');
-
-  card.className = `topic-card ${color}`;
-  textEl.textContent  = text;
-  badgeEl.textContent = color === 'pink' ? t.hardBadge : t.easyBadge;
-  numEl.textContent   = `#${shownCount}`;
-  countEl.textContent = shownCount;
-
-  liveEl.textContent  = `${t.announceNew} ${text}`;
-  document.querySelector('.card-scene')
-    .setAttribute('aria-label', `${t.ariaCard}: ${text}`);
+  renderCard(anim);
 }
 
-/* ── DIFFICULTY TOGGLE ───────────────────────────── */
+function prevCard() {
+  if (historyIndex <= 0) return;
+  historyIndex--;
+  renderCard('prev');
+}
+
+function renderCard(anim) {
+  const card = history[historyIndex];
+  if (!card) return;
+
+  setFlipped(false, false);
+
+  const front = $('topic-card');
+  const back = $('card-back');
+  [front, back].forEach((el) => {
+    el.classList.remove('pink', 'yellow');
+    el.classList.add(card.color);
+  });
+
+  const t = UI[lang];
+  const badge = card.color === 'pink' ? t.hardBadge : t.easyBadge;
+
+  $('card-topic-text').textContent = card.text;
+  $('card-badge').textContent = badge;
+  $('card-back-badge').textContent = badge;
+  $('card-num').textContent = `#${card.num}`;
+  $('card-back-num').textContent = `#${card.num}`;
+  $('live-region').textContent = `${t.announceNew} ${card.text}`;
+  $('card-zone').setAttribute('aria-label', `${t.ariaCard}: ${card.text}`);
+
+  animateCard(anim);
+}
+
+function animateCard(dir) {
+  const motion = $('card-motion');
+  motion.style.transform = '';
+  motion.classList.remove('anim-next', 'anim-prev', 'anim-random');
+  if (!dir || dir === 'none') return;
+  void motion.offsetWidth;
+  motion.classList.add(`anim-${dir}`);
+}
+
+/* ── FLIP ────────────────────────────────────────── */
+function setFlipped(state, animate = true) {
+  isFlipped = state;
+  const flipper = $('card-flipper');
+
+  if (!animate) flipper.classList.add('no-transition');
+  flipper.classList.toggle('flipped', state);
+  $('topic-card').setAttribute('aria-hidden', state ? 'true' : 'false');
+  $('card-back').setAttribute('aria-hidden', state ? 'false' : 'true');
+
+  if (!animate) {
+    void flipper.offsetWidth;
+    flipper.classList.remove('no-transition');
+  }
+}
+
+function showBack() {
+  if (!isFlipped) setFlipped(true);
+}
+
+function showFront() {
+  if (isFlipped) setFlipped(false);
+}
+
+/* ── DIFFICULTY + LANGUAGE ───────────────────────── */
+function updateDiffButtons() {
+  ['pink', 'yellow', 'random'].forEach((mode) => {
+    const btn = $(`btn-${mode}`);
+    if (!btn) return;
+    const active = mode === colorMode;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+}
+
 function setColorMode(mode) {
   colorMode = mode;
-  ['pink','yellow','random'].forEach(m => {
-    const btn = document.getElementById(`btn-${m}`);
-    btn.classList.remove('active','pink','yellow','random');
-    btn.setAttribute('aria-pressed', 'false');
-  });
-  const active = document.getElementById(`btn-${mode}`);
-  active.classList.add('active', mode);
-  active.setAttribute('aria-pressed', 'true');
+  localStorage.setItem('ojinx-color', mode);
+  updateDiffButtons();
+  history = [];
+  historyIndex = -1;
+  cardSeq = 0;
+  drawNew('random');
 }
 
-/* ── LANGUAGE TOGGLE ─────────────────────────────── */
-function setLang(l) {
-  lang = l;
-  localStorage.setItem('ojinx-lang', l);
-  usedEasy = []; usedHard = [];
+function setLang(nextLang) {
+  lang = nextLang;
+  localStorage.setItem('ojinx-lang', nextLang);
+  usedEasy = [];
+  usedHard = [];
+  history = [];
+  historyIndex = -1;
+  cardSeq = 0;
   applyUIStrings();
-  // Refresh the visible card text to match new language
-  applyNewCard();
-  shownCount = Math.max(0, shownCount - 1); // undo the extra increment
-  document.getElementById('shown-count').textContent = shownCount;
+  drawNew('random');
 }
 
-/* ── KEYBOARD SHORTCUT ───────────────────────────── */
-document.addEventListener('keydown', e => {
-  if (['INPUT','BUTTON','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
-  if (e.code === 'Space' || e.code === 'Enter') {
-    e.preventDefault();
-    generateCard();
+/* ── SHAKE TO RANDOM ─────────────────────────────── */
+function onMotion(event) {
+  if (!shakeEnabled || isSheetOpen) return;
+
+  const acc = event.accelerationIncludingGravity || event.acceleration;
+  if (!acc) return;
+
+  if (lastAcc) {
+    const delta =
+      Math.abs((acc.x || 0) - lastAcc.x) +
+      Math.abs((acc.y || 0) - lastAcc.y) +
+      Math.abs((acc.z || 0) - lastAcc.z);
+
+    if (delta > 26 && Date.now() - lastShakeAt > 1200) {
+      lastShakeAt = Date.now();
+      drawNew('random');
+    }
+  }
+
+  lastAcc = { x: acc.x || 0, y: acc.y || 0, z: acc.z || 0 };
+}
+
+function updateShakeButton() {
+  const t = UI[lang];
+  const btn = $('btn-shake-toggle');
+  btn.disabled = !shakeSupported;
+  btn.setAttribute('aria-pressed', String(shakeEnabled));
+  btn.textContent = shakeEnabled ? t.shakeOn : t.shakeEnable;
+  $('shake-note').textContent = shakeNoteKey
+    ? t[shakeNoteKey]
+    : (shakeSupported ? '' : t.shakeUnsupported);
+}
+
+async function toggleShake() {
+  if (!shakeSupported) {
+    shakeNoteKey = 'shakeUnsupported';
+    updateShakeButton();
+    return;
+  }
+
+  if (shakeEnabled) {
+    window.removeEventListener('devicemotion', onMotion);
+    shakeEnabled = false;
+    localStorage.setItem('ojinx-shake', '0');
+    shakeNoteKey = null;
+    updateShakeButton();
+    return;
+  }
+
+  try {
+    if (typeof DeviceMotionEvent.requestPermission === 'function') {
+      const response = await DeviceMotionEvent.requestPermission();
+      if (response !== 'granted') {
+        shakeNoteKey = 'shakeDenied';
+        updateShakeButton();
+        return;
+      }
+    }
+
+    window.addEventListener('devicemotion', onMotion);
+    shakeEnabled = true;
+    localStorage.setItem('ojinx-shake', '1');
+    shakeNoteKey = null;
+    updateShakeButton();
+  } catch (err) {
+    shakeNoteKey = 'shakeDenied';
+    updateShakeButton();
+  }
+}
+
+function initShake() {
+  const pref = localStorage.getItem('ojinx-shake') === '1';
+  const needsPermission = typeof DeviceMotionEvent !== 'undefined'
+    && typeof DeviceMotionEvent.requestPermission === 'function';
+
+  if (pref && shakeSupported && !needsPermission) {
+    window.addEventListener('devicemotion', onMotion);
+    shakeEnabled = true;
+  }
+}
+
+/* ── SETTINGS SHEET ──────────────────────────────── */
+function openSettings() {
+  if (isSheetOpen) return;
+  isSheetOpen = true;
+
+  const sheet = $('settings-sheet');
+  const backdrop = $('sheet-backdrop');
+  sheet.hidden = false;
+  backdrop.hidden = false;
+  document.body.classList.add('sheet-open');
+  $('btn-settings').setAttribute('aria-expanded', 'true');
+
+  requestAnimationFrame(() => {
+    sheet.classList.add('open');
+    backdrop.classList.add('show');
+  });
+
+  sheet.setAttribute('aria-hidden', 'false');
+  $('btn-close-settings').focus({ preventScroll: true });
+}
+
+function closeSettings() {
+  if (!isSheetOpen) return;
+  isSheetOpen = false;
+
+  const sheet = $('settings-sheet');
+  const backdrop = $('sheet-backdrop');
+  sheet.classList.remove('open');
+  backdrop.classList.remove('show');
+  $('btn-settings').setAttribute('aria-expanded', 'false');
+  sheet.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('sheet-open');
+
+  setTimeout(() => {
+    if (isSheetOpen) return;
+    sheet.hidden = true;
+    backdrop.hidden = true;
+  }, 340);
+
+  setTimeout(() => $('btn-settings').focus({ preventScroll: true }), 340);
+}
+
+/* ── SWIPE GESTURES ──────────────────────────────── */
+const zone = $('card-zone');
+const motion = $('card-motion');
+let drag = null;
+
+zone.addEventListener('pointerdown', (event) => {
+  if (event.button != null && event.button !== 0) return;
+  drag = { x: event.clientX, y: event.clientY, id: event.pointerId };
+  try { zone.setPointerCapture(event.pointerId); } catch (err) { /* no-op */ }
+  motion.classList.add('dragging');
+});
+
+zone.addEventListener('pointermove', (event) => {
+  if (!drag || event.pointerId !== drag.id) return;
+  const dx = event.clientX - drag.x;
+  const dy = event.clientY - drag.y;
+  const horizontal = Math.abs(dx) >= Math.abs(dy);
+  const tx = horizontal ? dx : dx * 0.25;
+  const ty = horizontal ? dy * 0.2 : dy;
+  motion.style.transform = `translate(${tx}px, ${ty}px) rotate(${tx * 0.015}deg)`;
+});
+
+function endDrag(event) {
+  if (!drag || event.pointerId !== drag.id) return;
+
+  const dx = event.clientX - drag.x;
+  const dy = event.clientY - drag.y;
+  drag = null;
+
+  motion.classList.remove('dragging');
+  motion.style.transform = '';
+  try { zone.releasePointerCapture(event.pointerId); } catch (err) { /* no-op */ }
+
+  const adx = Math.abs(dx);
+  const ady = Math.abs(dy);
+
+  if (adx > ady) {
+    if (adx < 46) return;
+    if (dx > 0) drawNew('next');
+    else prevCard();
+  } else {
+    if (ady < 40) return;
+    if (dy < 0) showBack();
+    else showFront();
+  }
+}
+
+zone.addEventListener('pointerup', endDrag);
+zone.addEventListener('pointercancel', endDrag);
+
+motion.addEventListener('animationend', () => {
+  motion.classList.remove('anim-next', 'anim-prev', 'anim-random');
+});
+
+/* ── KEYBOARD ────────────────────────────────────── */
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && isSheetOpen) {
+    event.preventDefault();
+    closeSettings();
+    return;
+  }
+  if (isSheetOpen) return;
+
+  const tag = event.target.tagName;
+  if (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'].includes(tag)) return;
+
+  switch (event.key) {
+    case 'ArrowRight':
+      event.preventDefault();
+      drawNew('next');
+      break;
+    case 'ArrowLeft':
+      event.preventDefault();
+      prevCard();
+      break;
+    case 'ArrowUp':
+      event.preventDefault();
+      showBack();
+      break;
+    case 'ArrowDown':
+      event.preventDefault();
+      showFront();
+      break;
+    case ' ':
+    case 'Enter':
+      event.preventDefault();
+      drawNew('next');
+      break;
   }
 });
 
+/* ── WIRE UP ─────────────────────────────────────── */
+$('btn-generate').addEventListener('click', () => drawNew('next'));
+$('btn-settings').addEventListener('click', openSettings);
+$('btn-close-settings').addEventListener('click', closeSettings);
+$('sheet-backdrop').addEventListener('click', closeSettings);
+$('btn-pink').addEventListener('click', () => setColorMode('pink'));
+$('btn-yellow').addEventListener('click', () => setColorMode('yellow'));
+$('btn-random').addEventListener('click', () => setColorMode('random'));
+$('btn-lang-en').addEventListener('click', () => setLang('en'));
+$('btn-lang-id').addEventListener('click', () => setLang('id'));
+$('btn-shake-toggle').addEventListener('click', toggleShake);
+
 /* ── INIT ────────────────────────────────────────── */
-// Wire up buttons
-document.getElementById('btn-generate').addEventListener('click', generateCard);
-document.getElementById('btn-lang-en').addEventListener('click', () => setLang('en'));
-document.getElementById('btn-lang-id').addEventListener('click', () => setLang('id'));
-document.getElementById('btn-pink').addEventListener('click',   () => setColorMode('pink'));
-document.getElementById('btn-yellow').addEventListener('click', () => setColorMode('yellow'));
-document.getElementById('btn-random').addEventListener('click', () => setColorMode('random'));
-
-// Set initial active state on random
-document.getElementById('btn-random').classList.add('active','random');
-document.getElementById('btn-random').setAttribute('aria-pressed','true');
-
-// Apply language strings + render first card
+syncHeaderHeight();
+initShake();
 applyUIStrings();
-applyNewCard();
-shownCount = 1;
-document.getElementById('shown-count').textContent = 1;
-document.getElementById('total-count').textContent = totalCount();
+drawNew('none');
